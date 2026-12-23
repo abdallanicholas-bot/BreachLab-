@@ -32,6 +32,10 @@ BREACHLAB_BROWSER=1 python -m unittest discover -s tests -v
 
 In PowerShell, set `$env:BREACHLAB_BROWSER="1"` before running `python -m unittest discover -s tests -v`. Set `CHROMIUM_PATH` to an existing Chromium executable to skip the browser download. Without `BREACHLAB_BROWSER`, the suite skips browser tests. Keep all test artifacts synthetic and never commit local evidence or keys.
 
+## Workspace API
+
+Use the current loopback origin and a bearer launch key. GET `/api/workspace` returns case and analysis summaries, preferences, activity and storage metadata. POST `/api/cases` accepts a name and classification plus optional status, description and notes. GET `/api/cases/{id}` returns details. PUT uses the same fields as creation plus the last read revision. PUT `/api/preferences` replaces the display settings. Unknown write fields are rejected. Inspect the models in `workspace.py` for allowed values.
+
 ## Change discipline
 
 Add numbered, append-only SQL files under `backend/breachlab/migrations`. Test upgrades and fresh initialization. Keep heavy parsing outside write transactions, use parameterized SQL and include audit entries in the same transaction as the mutation. Add new views under `frontend/src` and keep route names stable. Document changes and remaining limitations in the roadmap and changelog.

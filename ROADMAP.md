@@ -5,7 +5,7 @@ Each step needs a working build, passing tests, updated docs and an explicit rec
 | Step | State | Outcome |
 | --- | --- | --- |
 | 0 | Complete | Local server, SQLite, navigation, design system, errors, tests and docs |
-| 1 | Planned | Shared records, case index, dashboard, activity and preferences |
+| 1 | Complete | Shared records, case index, dashboard, activity and preferences |
 | 2 | Planned | Local EML ingestion, MIME parsing, header and authentication review, hashes and indicators |
 | 3 | Planned | Deeper URL and file inspection, opt-in reputation and analysis exports |
 | 4 | Planned | Evidence inventory, integrity checks, provenance, custody and analyst workflows |

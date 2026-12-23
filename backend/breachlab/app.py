@@ -8,7 +8,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .boundary import LocalBoundary
-from .storage import database, initialize
+from .storage import initialize
+from .workspace import router as workspace_router
 
 log = logging.getLogger("uvicorn.error")
 
@@ -32,11 +33,7 @@ def create_app(path: Path, key: str) -> FastAPI:
         log.error("Workspace database error (%s)", type(exc).__name__)
         return JSONResponse({"detail": "Storage unavailable. Check the local server."}, 503)
 
-    @app.get("/api/workspace")
-    def workspace():
-        with database(path) as db:
-            schema = db.execute("PRAGMA user_version").fetchone()[0]
-        return {"schema": schema, "storage": "SQLite"}
+    app.include_router(workspace_router)
 
     @app.get("/")
     def index():

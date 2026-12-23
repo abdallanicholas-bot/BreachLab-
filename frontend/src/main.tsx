@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, Database, KeyRound } from 'lucide-react'
+import { ArrowRight, KeyRound, X } from 'lucide-react'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
 import './style.css'
-import { ApiError, launchKey, request, setKey, type Workspace } from './api.ts'
+import { ApiError, hasKey, launchKey, request, setKey } from './api.ts'
+import type { Workspace } from './records.ts'
+import { CaseEditor, CaseIndex } from './Cases.tsx'
+import { Dashboard } from './Dashboard.tsx'
+import { Settings } from './Settings.tsx'
 import { pages, parseRoute } from './routes.ts'
-import { Brand, Heading, Notice, Planned, Shell } from './ui.tsx'
+import { Brand, Notice, Planned, Shell } from './ui.tsx'
 
 const initialKey = launchKey()
 
@@ -14,13 +18,37 @@ function App() {
   const [route, setRoute] = useState(() => parseRoute(location.hash))
   const [workspace, setWorkspace] = useState<Workspace>()
   const [error, setError] = useState('')
+  const [toast, setToast] = useState('')
   const [busy, setBusy] = useState(Boolean(initialKey))
 
   function lock() {
+    setToast('')
     setKey('')
     setWorkspace(undefined)
     setError('')
   }
+
+  async function onSave(message: string, target?: string) {
+    try {
+      const latest = await request<Workspace>('workspace')
+      if (hasKey()) {
+        setWorkspace(latest)
+        setToast(message)
+        if (target) location.hash = '#/' + target
+      }
+    } catch (e) {
+      if (!(e instanceof ApiError && e.status === 401)) {
+        setToast('Saved. Refresh this tab to reload the workspace.')
+        if (target) location.hash = '#/' + target
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (!toast) return
+    const handle = setTimeout(() => setToast(''), 4500)
+    return () => clearTimeout(handle)
+  }, [toast])
 
   async function unlock(key: string) {
     setError('')
@@ -40,11 +68,19 @@ function App() {
   useEffect(() => {
     if (initialKey) void unlock(initialKey)
     function navigate() {
+      if (location.hash.startsWith('#key=')) {
+        lock()
+        void unlock(launchKey())
+      }
       setRoute(parseRoute(location.hash))
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', navigate)
-    return () => window.removeEventListener('hashchange', navigate)
+    window.addEventListener('session-expired', lock)
+    return () => {
+      window.removeEventListener('hashchange', navigate)
+      window.removeEventListener('session-expired', lock)
+    }
   }, [])
 
   useEffect(() => { document.title = pages[route.page] + ' · BreachLab' }, [route.page])
@@ -65,15 +101,21 @@ function App() {
     </form>
   </div>
 
-  const { page } = route
+  const { page, id } = route
+  const props = { workspace, onSave }
+  function view() {
+    switch (page) {
+      case 'dashboard': return <Dashboard {...props} />
+      case 'investigations': return id ? <CaseEditor key={id} id={id} {...props} /> : <CaseIndex {...props} />
+      case 'settings': return <Settings {...props} />
+      default: return <Planned page={page} />
+    }
+  }
   return <Shell page={page} lock={lock}>
-    {page === 'dashboard' ? <>
-      <Heading title="Workspace overview" description="Your local BreachLab environment." />
-      <section className="panel planned"><Database size={32} />
-        <h2>Local storage is ready</h2>
-        <p>{workspace.storage} · Schema {workspace.schema}</p>
-      </section>
-    </> : <Planned page={page} />}
+    {toast && <div className="toast" role="status">{toast}
+      <button aria-label="Dismiss notification" onClick={() => setToast('')}><X size={16}/></button>
+    </div>}
+    <div className={workspace.preferences.density.toLowerCase()}>{view()}</div>
   </Shell>
 }
 

@@ -2,7 +2,7 @@
 
 A local-first cybersecurity workspace for investigating suspicious messages, organizing incident evidence and practicing defense in synthetic labs.
 
-**Milestone 0** delivers the working application shell. Start the local server, unlock the workspace, check SQLite connectivity, navigate all seven destinations and lock the tab again. Planned tools are labeled in the UI. There is no live attack engine, VM host or external reputation service.
+**Milestones 0–1** deliver a local workspace with a live dashboard, searchable investigations and persistent preferences. Create a case, record what you observed, change its status and reopen it after a restart. Unfinished tools are labeled in the interface. There is no live attack engine, VM host or external reputation service.
 
 ## Run locally
 

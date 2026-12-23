@@ -27,6 +27,12 @@ Use opaque IDs, UTC creation timestamps, parameterized queries and explicit sche
 | Event | References evidence, source time with zone and normalized time. Relationships are hypotheses until reviewed. |
 | Audit | Time, action and object identifier. Avoid raw content, tokens and case notes. |
 
+## Workspace operations
+
+The workspace endpoint returns summary rows and the last eight audit actions. Descriptions, notes and raw evidence stay out of this list. Tables filter and page in the browser. Move pagination to the backend before handling large collections. Refresh an open tab to see changes made elsewhere. Updates include the case revision in an atomic conditional write. A conflict returns HTTP 409 so the analyst can preserve unsaved notes. Display preferences are shared and last write wins.
+
+Migration 002 creates the case, preferences, lab, evidence, analysis and evidence-link tables. The presence of a table does not imply a finished tool. Labs and events remain future work.
+
 ## Boundaries for later modules
 
 Treat email, headers, URLs, logs and attachment metadata as untrusted data. Display plain text and inert indicators only. No embedded document renderer, automatic navigation or execution. Large or complex parsers need separate resource limits. External enrichment must start disabled and disclose exactly which data is sent. Training stays synthetic. Any future workloads require a separate execution boundary with no implicit host or network access. Backups and reports must respect evidence sensitivity.

@@ -1,6 +1,5 @@
-export interface Workspace {
-  schema: number
-  storage: string
+export function json(method: 'POST' | 'PUT', body: unknown): RequestInit {
+  return { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
 }
 
 const keyName = 'breachlab-key'
@@ -12,6 +11,10 @@ export function launchKey(): string {
     return key
   }
   return sessionStorage.getItem(keyName) ?? ''
+}
+
+export function hasKey() {
+  return Boolean(sessionStorage.getItem(keyName))
 }
 
 export function setKey(key: string) {
@@ -39,6 +42,7 @@ export async function request<T>(path: string, options: RequestInit = {}, key = 
   }
   const data = await response.json().catch(() => null)
   if (!response.ok || !data) {
+    if (response.status === 401) window.dispatchEvent(new Event('session-expired'))
     throw new ApiError(response.status, data?.detail ?? 'Unexpected server response. Check the local server.')
   }
   return data as T
