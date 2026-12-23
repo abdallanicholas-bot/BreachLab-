@@ -70,3 +70,7 @@ POST `/api/labs` creates a lab. GET and PUT `/api/labs/{id}` read and save revis
 ## Defensive exercises
 
 POST `/api/labs/{id}/runs` with the displayed scenario name and current revision. GET the same path for history. Tests run the pure policy engine with sockets and subprocess launches blocked and verify denial, alternate paths and successful remediation.
+
+## Connected investigation reports
+
+POST `/api/runs/{id}/cases/{case_id}` with a case ID or `new`. GET and PUT `/api/cases/{id}/report` serve the current snapshot and edit the narrative. Browser tests print to an in-memory PDF, check JSON download and reopen saved observations.

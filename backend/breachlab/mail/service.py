@@ -86,7 +86,7 @@ def analysis(request: Request, key: str):
     with database(request.app.state.database) as db:
         row = db.execute(
             """SELECT a.id, a.evidence_id, a.created_at, a.version, a.result,
-               e.name, e.source, e.size, e.sha256
+               e.name, e.source, e.size, e.sha256, e.lab_id
                FROM analyses AS a JOIN evidence AS e ON a.evidence_id = e.id WHERE a.id = ?""",
             (key,),
         ).fetchone()

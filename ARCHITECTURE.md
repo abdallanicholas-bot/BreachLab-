@@ -31,13 +31,13 @@ Use opaque IDs, UTC creation timestamps, parameterized queries and explicit sche
 
 The workspace endpoint returns summary rows and the last eight audit actions. Descriptions, notes and raw evidence stay out of this list. Tables filter and page in the browser. Move pagination to the backend before handling large collections. Refresh an open tab to see changes made elsewhere. Updates include the case revision in an atomic conditional write. A conflict returns HTTP 409 so the analyst can preserve unsaved notes. Display preferences are shared and last write wins.
 
-Migration 002 creates the case, preferences, lab, evidence, analysis and evidence-link tables. The presence of a table does not imply a finished tool. Labs and events remain future work.
+Migration 002 creates the case, preferences, lab, evidence, analysis and evidence-link tables. Later migrations add custody, timelines, saved lab runs and report narratives.
 
 ## Email processing
 
 1. The authenticated API accepts a raw RFC 822 body. The boundary counts received bytes, including chunked requests, before parsing. The submitted name is only a display label. No file is written using an input path.
 2. The service hashes the input and passes bytes over stdin to a short-lived Python subprocess. The command, working directory and arguments are fixed. The server limits concurrency to two jobs per process and waits up to five seconds per job. On Linux the worker also sets 256 MiB address-space and three-second CPU limits. These limits bound cost, but the worker has the same OS identity and filesystem privileges as the server. It is not a sandbox.
-3. Python's email parser decodes MIME. Text extraction, header interpretation and indicator rules produce plain data. HTML is parsed for text and web references without rendering. The client inserts strings as text. No URL or file is launched. There is no network enrichment.
+3. Python's email parser decodes MIME. Text extraction, header interpretation and indicator rules produce plain data. HTML is parsed for text and web references without rendering. The client inserts strings as text. No URL or file is launched. Automatic parsing never performs network enrichment.
 4. A short SQLite transaction stores the original bytes, re-hashes them after readback, and records the versioned result and audit action. Any failure rolls back the transaction. Only summaries go to the dashboard. The detail API and optional JSON export omit the raw source and attachment bytes.
 5. Case links point at the same evidence ID. Linking during case creation is atomic. An existing case can link to multiple messages and an email can be associated with more than one case.
 
@@ -45,7 +45,7 @@ Migration 002 creates the case, preferences, lab, evidence, analysis and evidenc
 
 The worker supports plain and HTML bodies, common encodings and ordinary MIME attachments. It rejects malformed structures it detects, nested messages and multipart attachments. A single message may contain up to 80 parts and 128 KiB of top-level headers. The first 128 KiB of decoded body content contribute to text and URL extraction. At most 100 unique HTTP(S) references of up to 2048 characters are listed. Uncommon encodings and alternative parts can lead to omissions or duplication. The raw record is independent of these display transformations.
 
-The authentication parser reads common method/result tokens from Authentication-Results headers. It preserves conflicting values and does not establish header trust. Rules check repeated or ambiguous From fields, differing reply domains, reported failures, urgency, selected URL features and file extensions. A potentially active filename yields Elevated. Other matched rules or extraction limitations yield Review. Otherwise the label is No flags. No numerical risk score or definitive malware determination is produced. A matching SHA-256 at import checks that write only. Durable custody, later verification, deletion and retention controls are separate work.
+The authentication parser reads common method/result tokens from Authentication-Results headers. It preserves conflicting values and does not establish header trust. Rules check repeated or ambiguous From fields, differing reply domains, reported failures, urgency, selected URL features and file extensions. A potentially active filename yields Elevated. Other matched rules or extraction limitations yield Review. Otherwise the label is No flags. No numerical risk score or definitive malware determination is produced. A matching SHA-256 at import checks that write only. Forensics provides later verification and a local handling history. Independent attestation and retention controls remain future work.
 
 ## Boundaries for later modules
 
@@ -70,3 +70,7 @@ Topologies contain at most 32 devices and 80 undirected edges. The model rejects
 ## Defensive exercises
 
 The model follows undirected links through switches, routers and firewalls between the first workstation and first server. A segment or subnet difference triggers crossing rules. Isolation removes a node from reachable paths. Scenarios grade simulated decisions and preserve the topology snapshot used for each run. There is no protocol emulation, scanning, credential testing or execution.
+
+## Connected investigation reports
+
+Schema 008 links each run to a case just once. Handoff preserves synthetic log bytes, a labeled training EML for containment and derived events within a single transaction. The report combines a fresh case snapshot with a revision-checked narrative. The printed version uses browser layout for Unicode and pagination. Raw files are excluded. Open the source case for the full index.

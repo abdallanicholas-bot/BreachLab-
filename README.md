@@ -2,13 +2,16 @@
 
 BreachLab is a local-first workspace for investigating suspicious email. Inspect a message, keep its original bytes and SHA-256 digest, and link the findings to an incident without sending content to a third party.
 
-**Milestones 0–2 are implemented.** The cyber range, forensic timeline and combined case reports are planned. The current build is intended for a single analyst using a trusted local computer.
+**Milestones 0–8 are implemented.** The range uses synthetic events and local policy models. The current build is intended for a single analyst using a trusted local computer.
 
 | Available now | What you can do |
 | --- | --- |
 | Dashboard | See counts, review recent cases and follow activity back to a record. A new workspace starts empty. |
 | Phishing Analysis | Upload an `.eml` file or paste raw text. Review decoded headers, reported SPF, DKIM and DMARC, body text, defanged web links, attachment metadata and SHA-256 hashes. Export a JSON analysis. |
 | Investigations | Start a case from an email or link it to an existing case. Record notes, change status, filter and search. Reopen associated analyses without re-importing. |
+| Forensics | Preserve sources, verify digests, record custody and reconstruct a timeline across files. |
+| Cyber Range | Edit a virtual topology and replay defensive exercises using saved settings. |
+| Reports | Combine findings, evidence, lab history and timelines in JSON or a printable PDF. |
 | Settings | Choose local or UTC time, table density and whether to show recent activity. |
 
 ## Run locally
@@ -41,7 +44,7 @@ Open the **private local link** printed in the terminal. Keep it private because
 ## What the analysis means
 
 - **Review** highlights observations worth checking. **Elevated** identifies a filename associated with potentially active content. **No flags** only means the implemented rules did not match. These results cannot certify a message as safe.
-- Authentication results are claims present in supplied headers. BreachLab performs no independent signature, DNS, TLS, redirect or reputation checks. Compare claims to trusted gateway logs.
+- Authentication results are claims present in supplied headers. BreachLab does not independently verify mail authentication or fetch linked pages. Reputation checks are optional. Compare claims to trusted gateway logs.
 - Use original files for byte-preserving imports. Pasting converts text to UTF-8 with browser line endings. Each submission creates a new local evidence record. Linking the same item to a case again is idempotent.
 - Messages are limited to 2 MiB and 80 MIME parts. Nested messages and multipart attachments are rejected. The body preview and link search cover up to 128 KiB of decoded text. The interface reports extraction limits.
 - HTML is reduced to text. The app does not open links, fetch remote images, run attachments or unpack archives. The parser uses a time-limited subprocess under the current OS user. It has no dedicated VM or OS sandbox. Use synthetic or authorized data on an appropriately isolated machine.
@@ -51,7 +54,7 @@ Open the **private local link** printed in the terminal. Keep it private because
 - The server listens on `127.0.0.1:8000`. Choose another local port with `--port 8010`.
 - The default database is `~/.breachlab/workspace.sqlite3`. Set `BREACHLAB_HOME` to a private directory outside the checkout to isolate a workspace. Stop the server before backing up the directory.
 - Use a trusted, single-user computer with protected storage. SQLite data is **unencrypted**. Locking clears this tab's key. Restart the server to invalidate all keys.
-- After installing and building, runtime processing is local. Do not expose this development build to a network. There is no in-app deletion, retention policy or full chain-of-custody workflow yet.
+- Processing is local unless you confirm an external lookup. Do not expose this development build to a network. There is no in-app deletion, retention policy or independent custody attestation.
 
 ## Project guides
 
@@ -76,3 +79,7 @@ Open **Cyber Range**. Adjust the starter network or remove nodes to build your o
 ## Defensive exercises
 
 Save the starter lab. Scroll to **Defensive exercises**, choose a lesson and run a baseline. Change isolation, access or firewall controls and save. Run again and compare the last 50 results. Events and timestamps are synthetic. No real credentials, targets or traffic are involved.
+
+## Connected investigation reports
+
+In a saved lab choose **Run exercise → Investigate run**. Select a new or existing case. Containment also generates a synthetic email. Open the case in Forensics to review sources and the indexed timeline. Choose **Case report → Edit narrative** to separate observations, hypotheses, uncertainties, conclusions and next steps. Save changes, then export JSON or choose **Print / Save PDF** and your browser’s Save as PDF destination. Reports show up to 500 events and 1,000 indicator values. Exports contain sensitive data.

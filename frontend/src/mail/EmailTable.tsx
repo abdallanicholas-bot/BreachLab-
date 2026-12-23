@@ -11,7 +11,7 @@ export function EmailTable({ items, prefs }: { items: Analysis[]; prefs: Prefere
   return <DataTable label="Email analyses" items={items} link={row => '#/phishing/' + row.id}
     columns={[
       ['Subject', row => <><Mail size={16} />{row.title}</>],
-      ['Source', row => row.source === 'file' ? 'EML file' : 'Pasted text'],
+      ['Source', row => row.source === 'file' ? 'EML file' : row.source === 'training' ? 'Simulation' : 'Pasted text'],
       ['Assessment', row => <Verdict value={row.assessment} />],
       ['Analyzed', row => formatTime(row.created_at, prefs)],
     ]}

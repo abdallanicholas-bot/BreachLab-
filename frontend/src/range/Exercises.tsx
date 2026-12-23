@@ -18,6 +18,7 @@ export interface Run {
 
 export function Exercises({ id, revision, dirty, workspace, onSave }: ViewProps & { id: string; revision: number; dirty: boolean }) {
   const [scenario, choose] = useState<keyof typeof lessons>('Containment')
+  const [target, setTarget] = useState('new')
   const [selected, pick] = useState('')
   const [version, bump] = useState(0)
   const path = 'labs/' + id + '/runs'
@@ -53,6 +54,14 @@ export function Exercises({ id, revision, dirty, workspace, onSave }: ViewProps 
           <strong>{event.timestamp.slice(11,19)} UTC · {event.category}</strong><p>{event.host} · {event.description}</p>
         </div>)}
         <p>{current.result.explanation}</p>
+        <label>File this run in<select value={target} onChange={e => setTarget(e.target.value)}>
+          <option value="new">A new training case</option>
+          {workspace.cases.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select></label>
+        <button className="btn" disabled={saving} onClick={() => void run(async () => {
+          const out = await request<{case_id:string}>('runs/' + current.id + '/cases/' + target, { method: 'POST' })
+          await onSave('Simulation evidence linked and indexed.', 'forensics/' + out.case_id)
+        })}>Investigate run</button>
       </div> : <p>Run a baseline, edit the saved network, then repeat to compare results.</p>}
     </div>
   </section>

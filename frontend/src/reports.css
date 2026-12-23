@@ -1,0 +1,17 @@
+.report-picker { display: block; max-width: 420px; }
+.report-actions { margin: 20px 0; justify-content: start; }
+.document { max-width: 1080px; padding: clamp(20px, 4vw, 54px); overflow-wrap: anywhere; }
+.document h1 { margin: 10px 0; }
+.document h2 { margin: 26px 0 10px; }
+.document p { margin: 5px 0; white-space: pre-wrap; }
+.document .entry { margin: 14px 0; }
+.document .notice { margin: 18px 0; }
+@media print {
+  @page { margin: 16mm; }
+  :root { color-scheme: light; --muted: #253242; --quiet: #263542; --accent: #16514e; }
+  body, .document, .document * { background: white !important; color: #122333 !important; }
+  aside, header, .heading, .report-actions, .report-picker, .toast, .shade { display: none !important; }
+  .content, main, .document { margin: 0; padding: 0; border: 0; max-width: none; }
+  .document h2 { break-after: avoid; }
+  .document .entry { break-inside: avoid; }
+}

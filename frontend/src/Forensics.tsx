@@ -115,6 +115,7 @@ export function Forensics({ id, ...props }: ViewProps & { id: string }) {
       <div className="case-bar"><label>Investigation<select value={selected.id} onChange={e => { location.hash = '#/forensics/' + e.target.value }}>
         {cases.map(c => <option value={c.id} key={c.id}>{c.name}</option>)}
       </select></label>
+        <a href={'#/reports/' + selected.id}>Case report →</a>
         <a href={'#/investigations/' + selected.id}>Case notes →</a>
       </div>
       <div className="switch forensic-tabs"><button aria-pressed={!timeline} onClick={() => view(false)}>Evidence</button>

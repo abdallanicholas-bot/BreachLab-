@@ -189,3 +189,23 @@ class BrowserTest(LocalServer):
         p.get_by_role("button", name="Save lab").click()
         p.get_by_role("button", name="Run exercise").click()
         p.locator(".lesson .tag").get_by_text("Objective complete").wait_for()
+
+    def test_full_handoff_and_pdf(self):
+        p = self.page
+        p.get_by_role("link", name="Cyber Range").click()
+        p.get_by_role("button", name="Save lab").click()
+        p.get_by_role("button", name="Run exercise").click()
+        p.get_by_text("Investigate run").click()
+        p.get_by_text("Evidence inventory · 2").wait_for()
+        p.get_by_text("Case report →").click()
+        p.get_by_text("Edit narrative").click()
+        p.get_by_label("Confirmed observations").fill("Synthetic exercise reviewed.")
+        p.get_by_role("button", name="Save report").click()
+        p.get_by_text("Report saved.").wait_for()
+        p.reload()
+        p.get_by_text("Synthetic exercise reviewed.").wait_for()
+        self.assertIn("[Simulation]", p.locator("article").inner_text())
+        self.assertTrue(p.pdf().startswith(b"%PDF"))
+        with p.expect_download() as result:
+            p.get_by_role("button", name="Export JSON").click()
+        self.assertEqual(len(json.loads(result.value.path().read_bytes())["evidence"]), 2)

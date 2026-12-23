@@ -7,6 +7,7 @@ import './style.css'
 import { ApiError, hasKey, launchKey, request, setKey } from './api.ts'
 import type { Workspace } from './records.ts'
 import { CaseEditor, CaseIndex } from './Cases.tsx'
+import { Reports } from './Reports.tsx'
 import { Range } from './range/Range.tsx'
 import { Forensics } from './Forensics.tsx'
 import { Dashboard } from './Dashboard.tsx'
@@ -14,7 +15,7 @@ import { Settings } from './Settings.tsx'
 import { Inbox } from './mail/Inbox.tsx'
 import { Review } from './mail/Review.tsx'
 import { pages, parseRoute } from './routes.ts'
-import { Brand, Notice, Planned, Shell } from './ui.tsx'
+import { Brand, Notice, Shell } from './ui.tsx'
 
 const initialKey = launchKey()
 
@@ -115,7 +116,7 @@ function App() {
       case 'forensics': return <Forensics id={id} {...props} />
       case 'range': return <Range key={id} id={id} {...props} />
       case 'settings': return <Settings {...props} />
-      default: return <Planned page={page} />
+      case 'reports': return <Reports {...props} id={id} />
     }
   }
   return <Shell page={page} lock={lock}>

@@ -8,6 +8,7 @@ import { FileDetails, Reputation, type Artifact } from './Inspect.tsx'
 import { Verdict } from './EmailTable.tsx'
 
 interface Report {
+  lab_id?: string
   id: string
   name: string
   source: string
@@ -161,6 +162,7 @@ export function Review({ id, ...props }: ViewProps & { id: string }) {
         <LinkCase {...props} report={data} />
         <section className="panel block">
           <h2>Source evidence</h2>
+          {data.lab_id && <a href={'#/range/' + data.lab_id}>Simulated · Open lab →</a>}
           <p>{data.name} · {data.size.toLocaleString()} bytes</p>
           <span className="label">SHA-256</span><code>{data.sha256}</code>
           <span className="label">Evidence ID</span><code>{data.evidence_id}</code>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23 · Milestone 8 · Connected investigation reports
+
+Connected synthetic runs and training email to preserved evidence, timelines, indicators and saved case narratives. JSON export and print-to-PDF are available.
+
 ## 2026-12-23 · Milestone 7 · Defensive exercises
 
 Added repeatable synthetic containment, identity and segmentation scenarios, objectives, event logs, hints and revision history.

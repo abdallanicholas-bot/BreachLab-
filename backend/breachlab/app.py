@@ -14,6 +14,7 @@ from .mail.service import router as mail_router
 from .timeline import router as timeline_router
 from .labs import router as labs_router
 from .exercises import router as exercises_router
+from .reports import router as reports_router
 from .storage import initialize
 from .workspace import router as workspace_router
 
@@ -46,6 +47,7 @@ def create_app(path: Path, key: str) -> FastAPI:
     app.include_router(timeline_router)
     app.include_router(labs_router)
     app.include_router(exercises_router)
+    app.include_router(reports_router)
 
     @app.get("/")
     def index():

@@ -78,21 +78,3 @@ export function Shell({ page, lock, children }: { page: Page; lock: () => void; 
     </div>
   </div>
 }
-
-export function Planned({ page }: { page: Page }) {
-  const Icon = icons[page]
-  const descriptions: Record<Page, string> = {
-    range: 'Build virtual networks and rehearse defensive changes with synthetic events.',
-    forensics: 'Examine evidence, verify integrity and follow activity across a timeline.',
-    phishing: 'Examine an email, its authentication headers, links and attachment metadata.',
-    reports: 'Combine verified observations and analyst conclusions in a case report.',
-    investigations: 'Organize evidence and observations into separate cases.',
-    settings: 'Manage local workspace preferences.',
-    dashboard: 'Review your local workspace.',
-  }
-  return <section className="panel planned">
-    <Icon size={36} /><span className="label">Planned module</span>
-    <h1>{pages[page]}</h1><p>{descriptions[page]}</p>
-    <a className="btn" href="#/dashboard">Back to dashboard</a>
-  </section>
-}
