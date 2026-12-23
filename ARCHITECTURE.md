@@ -58,3 +58,7 @@ The email worker also inspects standalone file signatures and ZIP directories un
 ## Evidence and custody
 
 Schema 004 captures inserts and links with SQLite triggers, including historical links labeled as prior. Analysis and custody actions append history. The database administrator can bypass these controls. Custody records are local working notes, without independent timestamps or digital signatures.
+
+## Forensic timeline
+
+Schema 005 stores a versioned derived index with source and record references. The worker reads EVTX with the Rust-backed evtx Python package, single-threaded and with checksum validation. An index is built once per evidence ID and shared by cases linking that evidence. Working limits are 20,000 rows per file, 60 rows per page and 20 suggestions within 15 minutes by actor, indicator or host and parent process. Coincidence, PID reuse and clock differences limit these heuristics. Interpret abbreviations and inferred dates against originals.

@@ -64,3 +64,7 @@ In Phishing Analysis expand **Inspect a URL or file separately**. Checks stay lo
 ## Evidence and custody
 
 Choose **Forensics**, select a case, choose a file and record its source. Expand a row to verify its bytes again, append a custody note or follow a linked analysis. A mismatch requires independent review. Keep original evidence outside the application.
+
+## Forensic timeline
+
+Select **Forensics → Timeline → Build timeline** after adding sources. Filter by category, time, source or text. Choose a row to inspect its original time, filter by actor, host or indicator, and review potential relationships. Process trees cover the visible page. Times without zones assume UTC. Traditional syslog uses the import year. Missing times sort last.

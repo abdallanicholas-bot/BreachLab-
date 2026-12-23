@@ -144,3 +144,17 @@ class BrowserTest(LocalServer):
         p.get_by_label("Custody note").fill("Rechecked")
         p.get_by_role("button", name="Append note").click()
         p.get_by_text("Rechecked", exact=True).wait_for()
+
+    def test_timeline(self):
+        case = self.api("cases", "POST", {"name": "Log review", "classification": "Other"}, 201)["id"]
+        self.api("cases/" + case + "/evidence", "POST", b"2026-01-01T00:00:00Z Process pid=111", 201,
+                 **{"X-Filename": "events.log", "X-Origin": "test"})
+        p = self.page
+        p.reload()
+        p.get_by_role("link", name="Forensics").click()
+        p.get_by_role("button", name="Timeline", exact=True).click()
+        p.get_by_role("button", name="Build timeline").click()
+        p.get_by_text("Process pid=111", exact=True).click()
+        p.get_by_text("Possible relationships").wait_for()
+        p.get_by_role("button", name="Process tree").click()
+        p.locator(".processes").get_by_text("PID 111", exact=False).wait_for()

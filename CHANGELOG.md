@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23 · Milestone 5 · Forensic timeline
+
+Implemented EVTX, UTF-8 logs, CSV, JSON, JSONL, browser history and email events, UTC normalization, filtering, process views and correlation leads.
+
 ## 2026-12-23 · Milestone 4 · Evidence and custody
 
 Implemented case evidence ingestion, source metadata, SHA-256 verification and append-only history. Local database owners can still modify storage.

@@ -9,7 +9,7 @@ Each step needs a working build, passing tests, updated docs and an explicit rec
 | 2 | Complete | Local EML ingestion, MIME parsing, header and authentication review, hashes and indicators |
 | 3 | Complete | Added dedicated local inspection, signature and ZIP metadata checks and optional VirusTotal lookups. Provider requests tested with mocked responses only. |
 | 4 | Complete | Implemented case evidence ingestion, source metadata, SHA-256 verification and append-only history. Local database owners can still modify storage. |
-| 5 | Planned | Log ingestion, normalized timelines, activity graphs and correlation hypotheses |
+| 5 | Complete | Implemented EVTX, UTF-8 logs, CSV, JSON, JSONL, browser history and email events, UTC normalization, filtering, process views and correlation leads. |
 | 6 | Planned | Saveable virtual topology editor and isolated simulation model |
 | 7 | Planned | Synthetic incident exercises, defensive controls, replay and objectives |
 | 8 | Partial | Email and case links work in both directions. Linked simulation events, shared indicators and combined reports remain. |

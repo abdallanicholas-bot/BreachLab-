@@ -4,6 +4,7 @@ import { json, request } from './api.ts'
 import { formatTime, type ViewProps } from './records.ts'
 import { useRecord, useSave, SearchInput } from './shared.tsx'
 import { Heading, Notice } from './ui.tsx'
+import { Timeline } from './Timeline.tsx'
 import './forensics.css'
 
 export interface Evidence {
@@ -103,6 +104,7 @@ function Inventory({ id, ...props }: ViewProps & { id: string }) {
 }
 
 export function Forensics({ id, ...props }: ViewProps & { id: string }) {
+  const [timeline, view] = useState(false)
   const cases = props.workspace.cases
   const selected = cases.find(row => row.id === id) ?? cases[0]
   return <>
@@ -115,7 +117,9 @@ export function Forensics({ id, ...props }: ViewProps & { id: string }) {
       </select></label>
         <a href={'#/investigations/' + selected.id}>Case notes →</a>
       </div>
-      <Inventory key={selected.id} {...props} id={selected.id} />
+      <div className="switch forensic-tabs"><button aria-pressed={!timeline} onClick={() => view(false)}>Evidence</button>
+        <button aria-pressed={timeline} onClick={() => view(true)}>Timeline</button></div>
+      {timeline ? <Timeline key={selected.id} id={selected.id}/> : <Inventory key={selected.id} {...props} id={selected.id} />}
     </>}
   </>
 }

@@ -8,6 +8,7 @@ export function useRecord<T>(path: string | null) {
   const [error, setError] = useState('')
   useEffect(() => {
     if (!path) return
+    setError('')
     let current = true
     request<T>(path).then(value => { if (current) setData(value) })
       .catch(e => { if (current) setError(e.message) })

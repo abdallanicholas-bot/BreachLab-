@@ -58,3 +58,7 @@ POST `/api/inspect/url` with a URL field or `/api/inspect/file` with bytes and a
 ## Evidence and custody
 
 POST raw input to `/api/cases/{id}/evidence` with percent-encoded X-Filename and X-Origin. GET the same route to list. POST to `/api/evidence/{id}/verify` or `/notes` and GET `/history`. Tests cover cross-case isolation, tampering and malformed files.
+
+## Forensic timeline
+
+Upload UTF-8 CSV with a header, JSON objects, arrays, JSONL, Chrome Browser History exports, ISO-prefixed text, traditional syslog or EVTX. Use timestamp, category, description, user, host, pid, ppid and indicator fields. POST `/api/cases/{id}/events` indexes pending items. GET accepts q, category, source, start, end and offset. Set `BREACHLAB_TEST_EVTX` to a small authorized EVTX file to run the binary fixture test. The release check used the upstream evtx project's seven-record Security_short_selected.evtx sample outside this repository.

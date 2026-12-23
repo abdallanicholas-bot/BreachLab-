@@ -15,15 +15,23 @@ def main():
         resource.setrlimit(resource.RLIMIT_CPU, (3, 3))
     try:
         raw = sys.stdin.buffer.read()
-        output = inspect_file(sys.argv[1], raw, "Unknown") if len(sys.argv) == 2 else parse_message(raw)
+        if len(sys.argv) == 3:
+            from ..logs import parse_log
+            output = parse_log(raw, sys.argv[1], int(sys.argv[2]))
+        elif len(sys.argv) == 2:
+            output = inspect_file(sys.argv[1], raw, "Unknown")
+        else:
+            output = parse_message(raw)
         encoded = json.dumps(output, ensure_ascii=True, separators=(",", ":"))
-        if len(encoded) > 3 * 1024 * 1024:
+        if len(encoded) > (24 if len(sys.argv) == 3 else 3) * 1024 * 1024:
             raise InvalidMessage("Decoded message is too large for review.")
     except InvalidMessage as exc:
         encoded = json.dumps({"error": str(exc)})
     except Exception:
         # Parsing exceptions can contain private message content.
-        encoded = json.dumps({"error": "Malformed or unsupported message encoding."})
+        detail = ("Unsupported log or more than 20,000 events." if len(sys.argv) == 3
+                  else "Malformed or unsupported message encoding.")
+        encoded = json.dumps({"error": detail})
     sys.stdout.write(encoded)
 
 

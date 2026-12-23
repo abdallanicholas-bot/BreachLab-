@@ -19,12 +19,13 @@ slots = threading.BoundedSemaphore(2)
 VERSION = "email-2"
 
 
-def parse_in_worker(raw: bytes, filename: str | None = None) -> dict:
+def parse_in_worker(raw: bytes, filename: str | None = None, *, log=None) -> dict:
     if not slots.acquire(blocking=False):
         raise HTTPException(429, "Two analyses are already running. Try again shortly.")
+    args = list(log) if log else ([filename] if filename else [])
     try:
         process = subprocess.run(
-            [sys.executable, "-m", "breachlab.mail.worker", *([filename] if filename else [])],
+            [sys.executable, "-m", "breachlab.mail.worker", *args],
             cwd=Path(__file__).resolve().parents[2], input=raw,
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             check=True, timeout=5, shell=False,
