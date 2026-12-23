@@ -6,6 +6,7 @@ from ipaddress import IPv4Interface
 from typing import Literal
 from uuid import uuid4
 
+from pydantic import Field
 from fastapi import APIRouter, HTTPException, Request
 
 from .labs import load_lab
@@ -15,9 +16,19 @@ from .workspace import Input
 router = APIRouter(prefix="/api/labs/{key}/runs")
 
 
+class Goal(Input):
+    title: str = Field(min_length=1, max_length=80)
+    source: str
+    target: str
+    service: Literal["Files", "Identity", "Web", "Mail"]
+    allow: bool
+    require_hardening: bool
+
+
 class Exercise(Input):
+    goal: Goal | None = None
     revision: int
-    scenario: Literal["Containment", "Identity", "Segmentation"]
+    scenario: Literal["Containment", "Identity", "Segmentation", "Custom"]
 
 
 def reachable(graph, source, target, enforce):
@@ -45,9 +56,14 @@ def reachable(graph, source, target, enforce):
     return False
 
 
-def simulate(graph, scenario, start):
+def simulate(graph, scenario, start, goal=None):
     station = next((n for n in graph.nodes if n.kind == "Workstation"), None)
     server = next((n for n in graph.nodes if n.kind == "Server"), None)
+    if scenario == "Custom":
+        if not goal:
+            raise HTTPException(422, "Define the exercise goal.")
+        station = next((n for n in graph.nodes if n.id == goal.source and n.kind == "Workstation"), None)
+        server = next((n for n in graph.nodes if n.id == goal.target and n.kind == "Server"), None)
     if not station or not server or not reachable(graph, station, server, False):
         raise HTTPException(422, "Connect the first workstation and server through your topology before running.")
     allowed = reachable(graph, station, server, True)
@@ -58,7 +74,15 @@ def simulate(graph, scenario, start):
                        "category": category, "description": summary, "host": device.name,
                        "user": "training-user", "simulated": True, **extra})
 
-    if scenario == "Containment":
+    if scenario == "Custom":
+        available = allowed and goal.service in server.services
+        complete = available == goal.allow and (not goal.require_hardening or server.hardened)
+        log("Network", f"{goal.service} · " + ("available" if available else "unavailable"), server)
+        log("Authentication", "Hardened policy" if server.hardened else "Standard policy", server)
+        explanation = goal.title + " · " + ("Allow " if goal.allow else "Deny ") + goal.service
+        if goal.require_hardening:
+            explanation += " with hardened server access"
+    elif scenario == "Containment":
         log("Email", "Training message received", indicator="training[.]invalid")
         log("File", "Training attachment saved", indicator="lesson.txt")
         log("Process", "Mail viewer opened", pid="101")
@@ -94,7 +118,9 @@ def run(request: Request, key: str, exercise: Exercise):
         if lab["revision"] != exercise.revision:
             raise HTTPException(409, "Reload the saved lab before running.")
         start, run_id = datetime.now(UTC), uuid4().hex
-        result = simulate(lab["topology"], exercise.scenario, start)
+        result = simulate(lab["topology"], exercise.scenario, start, exercise.goal)
+        if exercise.scenario == "Custom":
+            result["goal"] = exercise.goal.model_dump()
         db.execute("INSERT INTO runs VALUES(?,?,?,?,?,?,?,?)",
                    (run_id, key, exercise.revision, exercise.scenario, start.isoformat(),
                     result["completed"], lab["topology"].model_dump_json(), json.dumps(result)))

@@ -2,9 +2,9 @@
 
 ## Deployment and trust
 
-The first deployment is a single analyst on a trusted computer. A loopback-only Uvicorn process serves the Vite build and JSON API on one origin. React owns navigation and presentation. Python owns authorization, validation and storage. Local data stays in a private directory outside the source checkout. No cloud service, remote font, telemetry or API key is required at runtime.
+The local deployment assumes a trusted workstation operator with optional named accounts. A loopback-only Uvicorn process serves the Vite build and JSON API on one origin. React owns navigation and presentation. Python owns authorization, validation and storage. Local data stays in a private directory outside the source checkout. No cloud service, remote font, telemetry or API key is required at runtime.
 
-The startup key is a random bearer capability for this process. The UI removes the launch fragment before rendering and keeps the key in tab session storage. API requests send it in an Authorization header. No ambient cookie, cross-origin API access or service worker is needed. Host and Origin checks complement authentication. Use the printed link only on the trusted computer. Browser extensions, shell scrollback, other processes under the same account and unencrypted disk access are outside this boundary. Restarting rotates the key. This is unsuitable for network sharing or multiple users.
+The startup key is a random bearer capability for this process. The UI removes the launch fragment before rendering and keeps the key in tab session storage. API requests send it in an Authorization header. No ambient cookie, cross-origin API access or service worker is needed. Host and Origin checks complement authentication. Use the printed link only on the trusted computer. Browser extensions, shell scrollback, other processes under the same account and unencrypted disk access are outside this boundary. Restarting rotates the key. This is unsuitable for network sharing. Named accounts use separate keys as described below.
 
 ## Components
 
@@ -12,7 +12,7 @@ The startup key is a random bearer capability for this process. The UI removes t
 - `backend/breachlab` holds the FastAPI factory, local access controls, SQLite connection lifecycle and domain modules. Each operation owns a short transaction. Foreign keys are enabled on every connection.
 - `backend/tests` uses disposable databases. Browser checks exercise the production build against a real loopback server.
 
-SQLite allows a zero-service start and atomic updates across modules. It serializes writers. Bound input sizes and avoid holding a write lock while parsing. For concurrent analysts, introduce an identity model, scoped authorization and a server database before serving traffic remotely.
+SQLite allows a zero-service start and atomic updates across modules. It serializes writers. Bound input sizes and avoid holding a write lock while parsing. Remote teams would require scoped authorization, managed identity and a server database.
 
 ## Shared data contract
 
@@ -74,3 +74,11 @@ The model follows undirected links through switches, routers and firewalls betwe
 ## Connected investigation reports
 
 Schema 008 links each run to a case just once. Handoff preserves synthetic log bytes, a labeled training EML for containment and derived events within a single transaction. The report combines a fresh case snapshot with a revision-checked narrative. The printed version uses browser layout for Unicode and pagination. Raw files are excluded. Open the source case for the full index.
+
+## Advanced local features
+
+Named keys are randomly generated 256-bit bearer credentials. SQLite holds only their digests. Every request checks the current grant. A reviewer can only GET case reports and a reduced workspace index. Shared workstations need separate trusted OS and browser profiles. This model provides no tenant isolation, centralized identity or protection against the computer administrator. Custom exercises use validated model settings and record the goal with the run. Graph links show up to six possible matches with a text list for context. Current offline watchlist matches are separate from stored parser findings.
+
+### Isolation evaluation
+
+This build has no verified VM or attachment-detonation boundary. No guest control plane or malware execution is included. These would require an independently hardened runtime, isolated storage, explicit egress controls, resource ceilings, clean reset and platform tests. The current subprocess limits only bound supported parsing work.

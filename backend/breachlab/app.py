@@ -1,4 +1,5 @@
 import logging
+import os
 import sqlite3
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from .labs import router as labs_router
 from .exercises import router as exercises_router
 from .reports import router as reports_router
 from .storage import initialize
+from .watchlist import read_indicators
 from .workspace import router as workspace_router
 
 log = logging.getLogger("uvicorn.error")
@@ -27,9 +29,10 @@ def create_app(path: Path, key: str) -> FastAPI:
     initialize(path)
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
     app.state.database = path
+    app.state.indicators = read_indicators(os.environ.get("BREACHLAB_INDICATORS"))
     dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
     app.state.dist = dist
-    app.add_middleware(LocalBoundary, key=key)
+    app.add_middleware(LocalBoundary, key=key, path=path)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_input(request: Request, exc: RequestValidationError):

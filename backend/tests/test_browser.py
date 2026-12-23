@@ -209,3 +209,31 @@ class BrowserTest(LocalServer):
         with p.expect_download() as result:
             p.get_by_role("button", name="Export JSON").click()
         self.assertEqual(len(json.loads(result.value.path().read_bytes())["evidence"]), 2)
+
+    def test_reviewer(self):
+        from breachlab.accounts import provision
+        key = provision(self.path, "caseviewer", "reviewer")
+        self.api("cases", "POST", {"name": "Review only", "classification": "Other"}, 201)
+        p = self.page
+        p.get_by_role("button", name="Lock workspace").click()
+        p.get_by_label("Launch key").fill(key)
+        p.get_by_role("button", name="Unlock").click()
+        p.get_by_text("Review only", exact=True).filter(visible=True).first.wait_for()
+        self.assertEqual(p.get_by_text("Edit narrative").count(), 0)
+        self.assertEqual(p.get_by_role("navigation").count(), 0)
+        p.get_by_role("button", name="Export text").wait_for()
+
+    def test_custom_and_graph(self):
+        p = self.page
+        p.get_by_role("link", name="Cyber Range").click()
+        p.get_by_role("button", name="Save lab").click()
+        p.get_by_role("combobox", name="Exercise", exact=True).select_option("Custom")
+        p.get_by_role("combobox", name="Workstation").select_option(index=1)
+        p.get_by_role("combobox", name="Server", exact=True).select_option(index=1)
+        p.get_by_role("button", name="Run exercise").click()
+        p.get_by_text("Load this goal").click()
+        p.get_by_text("Investigate run").click()
+        p.get_by_role("button", name="Timeline", exact=True).click()
+        p.locator(".chronology button").first.click()
+        p.locator(".graph-point").first.click()
+        p.get_by_role("heading", name="Event 2", exact=True).wait_for()

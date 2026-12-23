@@ -86,7 +86,7 @@ function Editor({ id, initial, onSave, workspace }: ViewProps & { id: string; in
         </div> : <div className="empty"><p>Add a device to begin.</p></div>}
       </div>
     </section>
-    {id ? <Exercises id={id} revision={lab.revision} dirty={dirty} workspace={workspace} onSave={onSave} /> :
+    {id ? <Exercises nodes={nodes} id={id} revision={lab.revision} dirty={dirty} workspace={workspace} onSave={onSave} /> :
       <div className="panel block exercises"><h2>Defensive exercises</h2><p>Save this lab to practice containment, identity controls and segmentation.</p></div>}
   </>
 }

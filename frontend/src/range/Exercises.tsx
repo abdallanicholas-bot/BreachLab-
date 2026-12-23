@@ -1,23 +1,29 @@
 import { useState } from 'react'
+import { type Device, services } from './model.ts'
 import { Play } from 'lucide-react'
 import { json, request } from '../api.ts'
 import { useRecord, useSave } from '../shared.tsx'
 import { Notice } from '../ui.tsx'
 import { formatTime, type ViewProps } from '../records.ts'
 
+interface Goal {
+  title: string; source: string; target: string; service: string; allow: boolean; require_hardening: boolean
+}
 const lessons = {
+  Custom: ['Custom', 'Choose an endpoint pair and the service policy you want to test.', 'Make sure both endpoints exist and are physically linked. Availability requires a permitted path and the service enabled.'],
   Containment: ['Beginner', 'A workstation reports unusual activity after opening a training email. Contain the device.', 'Select the first workstation and turn on isolation.'],
   Identity: ['Intermediate', 'Reject weak sign-ins while keeping the server’s Identity service available.', 'Keep the first server reachable. Enable Identity and harden its access policy.'],
   Segmentation: ['Advanced', 'Deny communication to the first server without isolating devices or deleting links.', 'Use different segments and set every boundary firewall to Block crossing. Check for alternate paths.'],
 }
 export interface Run {
   id: string; scenario: string; revision: number; started_at: string
-  result: { completed: boolean; explanation: string; workstation: string; server: string; permitted: boolean
+  result: { goal?: Goal; completed: boolean; explanation: string; workstation: string; server: string; permitted: boolean
     events: { timestamp: string; category: string; description: string; host: string }[] }
 }
 
-export function Exercises({ id, revision, dirty, workspace, onSave }: ViewProps & { id: string; revision: number; dirty: boolean }) {
+export function Exercises({ nodes, id, revision, dirty, workspace, onSave }: ViewProps & { nodes: Device[]; id: string; revision: number; dirty: boolean }) {
   const [scenario, choose] = useState<keyof typeof lessons>('Containment')
+  const [goal, setGoal] = useState<Goal>({ title: 'Protected file access', source: '', target: '', service: 'Files', allow: true, require_hardening: true })
   const [target, setTarget] = useState('new')
   const [selected, pick] = useState('')
   const [version, bump] = useState(0)
@@ -34,10 +40,24 @@ export function Exercises({ id, revision, dirty, workspace, onSave }: ViewProps 
           {Object.keys(lessons).map(name => <option key={name}>{name}</option>)}
         </select></label>
         <span className="label">{level} · Simulated</span><p>{objective}</p>
+        {scenario === 'Custom' && <>
+          <label>Exercise title<input maxLength={80} value={goal.title} onChange={e => setGoal({ ...goal, title: e.target.value })}/></label>
+          {(['source', 'target'] as const).map(field => <label key={field}>{field === 'source' ? 'Workstation' : 'Server'}
+            <select value={goal[field]} onChange={e => setGoal({ ...goal, [field]: e.target.value })}>
+              <option value="">Select device</option>
+              {nodes.filter(n => n.kind === (field === 'source' ? 'Workstation' : 'Server')).map(n =>
+                <option key={n.id} value={n.id}>{n.name}</option>)}
+            </select>
+          </label>)}
+          <label>Required service<select value={goal.service} onChange={e => setGoal({ ...goal, service: e.target.value })}>
+            {services.map(s => <option key={s}>{s}</option>)}</select></label>
+          <label className="check"><input type="checkbox" checked={goal.allow} onChange={e => setGoal({ ...goal, allow: e.target.checked })}/>Require availability (uncheck to deny)</label>
+          <label className="check"><input type="checkbox" checked={goal.require_hardening} onChange={e => setGoal({ ...goal, require_hardening: e.target.checked })}/>Require server hardening</label>
+        </>}
         <details key={scenario}><summary>Show hint</summary><p>{hint}</p></details>
         {dirty && <p>Save your topology to test these changes.</p>}
-        <button className="btn primary" disabled={dirty || saving} onClick={() => void run(async () => {
-          const result = await request<{id:string}>(path, json('POST', { scenario, revision }))
+        <button className="btn primary" disabled={dirty || saving || (scenario === 'Custom' && (!goal.title.trim() || !goal.source || !goal.target))} onClick={() => void run(async () => {
+          const result = await request<{id:string}>(path, json('POST', { scenario, revision, goal: scenario === 'Custom' ? goal : null }))
           pick(result.id)
           bump(version + 1)
           await onSave('Exercise recorded.')
@@ -54,6 +74,10 @@ export function Exercises({ id, revision, dirty, workspace, onSave }: ViewProps 
           <strong>{event.timestamp.slice(11,19)} UTC · {event.category}</strong><p>{event.host} · {event.description}</p>
         </div>)}
         <p>{current.result.explanation}</p>
+        {current.result.goal && <button className="btn" onClick={() => {
+          choose('Custom')
+          setGoal(current.result.goal!)
+        }}>Load this goal</button>}
         <label>File this run in<select value={target} onChange={e => setTarget(e.target.value)}>
           <option value="new">A new training case</option>
           {workspace.cases.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}

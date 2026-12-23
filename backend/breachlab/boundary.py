@@ -1,5 +1,10 @@
 """Boundary shared by every API route, including unknown routes."""
+import re
 import secrets
+
+from starlette.concurrency import run_in_threadpool
+from .accounts import identify
+from .storage import actor
 
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse
@@ -20,7 +25,8 @@ HEADERS = {
 
 
 class LocalBoundary:
-    def __init__(self, app: ASGIApp, key: str):
+    def __init__(self, app: ASGIApp, key: str, path):
+        self.path = path
         self.app = app
         self.expected = f"Bearer {key}".encode("ascii")
 
@@ -48,8 +54,25 @@ class LocalBoundary:
         if path == "/" or path.startswith("/assets/"):
             return await self.app(scope, receive, respond)
         supplied = headers.get("authorization", "").encode("latin1")
+        name, role = "Local analyst", "analyst"
         if not secrets.compare_digest(supplied, self.expected):
-            return await refuse(401, "Use the current launch key from the terminal.")
+            account = None
+            if supplied.startswith(b"Bearer bl_") and len(supplied) == 53:
+                account = await run_in_threadpool(identify, self.path, supplied[7:])
+            if not account:
+                return await refuse(401, "Use a valid account key or the current launch key.")
+            name, role = account
+        if role == "reviewer" and (scope["method"] != "GET" or not re.fullmatch(
+                r"/api/(workspace|cases/[0-9a-f]{32}/report)", path)):
+            return await refuse(403, "Reviewer access is restricted to reports.")
+        scope.setdefault("state", {}).update(name=name, role=role)
+        marker = actor.set(name)
+        try:
+            return await self.dispatch(scope, receive, respond, refuse)
+        finally:
+            actor.reset(marker)
+
+    async def dispatch(self, scope, receive, respond, refuse):
 
         if scope["method"] in ("POST", "PUT", "PATCH"):
             # Enforce the actual size even for streaming or chunked bodies. Cap

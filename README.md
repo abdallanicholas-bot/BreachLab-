@@ -2,7 +2,7 @@
 
 BreachLab is a local-first workspace for investigating suspicious email. Inspect a message, keep its original bytes and SHA-256 digest, and link the findings to an incident without sending content to a third party.
 
-**Milestones 0–8 are implemented.** The range uses synthetic events and local policy models. The current build is intended for a single analyst using a trusted local computer.
+**Milestones 0–8 are implemented.** The range uses synthetic events and local policy models. Use a trusted local computer. Named accounts and reviewer access are optional.
 
 | Available now | What you can do |
 | --- | --- |
@@ -43,7 +43,7 @@ Open the **private local link** printed in the terminal. Keep it private because
 
 ## What the analysis means
 
-- **Review** highlights observations worth checking. **Elevated** identifies a filename associated with potentially active content. **No flags** only means the implemented rules did not match. These results cannot certify a message as safe.
+- **Review** highlights observations worth checking. **Elevated** flags potentially active files or archive members. **No flags** only means the implemented rules did not match. These results cannot certify a message as safe.
 - Authentication results are claims present in supplied headers. BreachLab does not independently verify mail authentication or fetch linked pages. Reputation checks are optional. Compare claims to trusted gateway logs.
 - Use original files for byte-preserving imports. Pasting converts text to UTF-8 with browser line endings. Each submission creates a new local evidence record. Linking the same item to a case again is idempotent.
 - Messages are limited to 2 MiB and 80 MIME parts. Nested messages and multipart attachments are rejected. The body preview and link search cover up to 128 KiB of decoded text. The interface reports extraction limits.
@@ -53,7 +53,7 @@ Open the **private local link** printed in the terminal. Keep it private because
 
 - The server listens on `127.0.0.1:8000`. Choose another local port with `--port 8010`.
 - The default database is `~/.breachlab/workspace.sqlite3`. Set `BREACHLAB_HOME` to a private directory outside the checkout to isolate a workspace. Stop the server before backing up the directory.
-- Use a trusted, single-user computer with protected storage. SQLite data is **unencrypted**. Locking clears this tab's key. Restart the server to invalidate all keys.
+- Use a trusted computer with protected storage. SQLite data is **unencrypted**. Locking clears this tab's key. Restart the server to invalidate the temporary launch key. Revoke named keys individually.
 - Processing is local unless you confirm an external lookup. Do not expose this development build to a network. There is no in-app deletion, retention policy or independent custody attestation.
 
 ## Project guides
@@ -83,3 +83,13 @@ Save the starter lab. Scroll to **Defensive exercises**, choose a lesson and run
 ## Connected investigation reports
 
 In a saved lab choose **Run exercise → Investigate run**. Select a new or existing case. Containment also generates a synthetic email. Open the case in Forensics to review sources and the indexed timeline. Choose **Case report → Edit narrative** to separate observations, hypotheses, uncertainties, conclusions and next steps. Save changes, then export JSON or choose **Print / Save PDF** and your browser’s Save as PDF destination. Reports show up to 500 events and 1,000 indicator values. Exports contain sensitive data.
+
+## Advanced local features
+
+In the range, select **Custom** and define a source workstation, destination server, required service, availability and hardening goal. Previous runs retain their goals. In the timeline, follow linked event nodes to investigate possible connections. Export a report as plain text from preview mode.
+
+Set `BREACHLAB_INDICATORS` to a trusted local UTF-8 list with one ASCII hostname, HTTP(S) URL or SHA-256 per line. Comments start with `#`. Restart to load changes. Matching is exact by digest or hostname. URL paths are discarded. The list never initiates a fetch. An alert needs independent review.
+
+### Optional local accounts
+
+From `backend/`, use `python -m breachlab --analyst NAME` or `python -m breachlab --reviewer NAME` with the same workspace directory as the server. Store the printed key privately. Open the bare loopback URL in a separate browser profile and enter the key. Use `python -m breachlab --accounts` to list names and `python -m breachlab --revoke NAME` to revoke future API access. Named keys persist across restarts. The private server launch link is a separate, full-access credential. Reviewers can read and export **all** case reports including notes. Analysts can change all cases. Keep the terminal and database under a trusted operator’s control.

@@ -97,7 +97,7 @@ function App() {
     }}>
       <Brand />
       <h1>Unlock workspace</h1>
-      <p>Enter the key after #key= in the link printed by your local BreachLab server.</p>
+      <p>Use your account key or enter the text after #key= in your server’s private launch link.</p>
       {error && <Notice error>{error}</Notice>}
       <label><KeyRound size={15} /> Launch key
         <input type="password" name="key" required autoComplete="off" autoFocus />
@@ -108,6 +108,10 @@ function App() {
 
   const { page, id } = route
   const props = { workspace, onSave }
+  if (workspace.role === 'reviewer') return <>
+    <header><Brand /><span className="local">{workspace.name} · Reviewer</span><button className="btn" onClick={lock}>Lock</button></header>
+    <main><Reports {...props} id={id} /></main>
+  </>
   function view() {
     switch (page) {
       case 'dashboard': return <Dashboard {...props} />

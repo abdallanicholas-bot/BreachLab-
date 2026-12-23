@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Clock, GitFork, X } from 'lucide-react'
 import { request } from './api.ts'
 import { SearchInput, useRecord, useSave } from './shared.tsx'
+import { Relations } from './Relations.tsx'
 import { Notice } from './ui.tsx'
 
 interface EventRow {
@@ -29,6 +30,7 @@ function EventDetail({ path, id, pick, filter }: { path: string; id: number; pic
       {['Actor', 'Host', 'Indicator'][i]} · {v} →</button>)}
     <h3>Possible relationships</h3>
     <p>Shared fields within 15 minutes suggest leads. They do not establish causation.</p>
+    <Relations center={id} rows={data.related} pick={pick} />
     {!data.related.length && <p>No matching events.</p>}
     {data.related.map(row => <button className="event" key={row.id} onClick={() => pick(row.id)}>
       <Time event={row}/><b>{row.source} · {row.reason}</b>{row.description}

@@ -53,7 +53,7 @@ function RecentActivity({ workspace }: { workspace: Workspace }) {
             <Icon size={16} />
             <span>{event.action}
               <small>{record?.name ?? analysis?.title ?? lab?.name}</small>
-              <time>{formatTime(event.created_at, workspace.preferences)}</time>
+              <time>{event.actor} · {formatTime(event.created_at, workspace.preferences)}</time>
             </span>
           </a>
         </li>

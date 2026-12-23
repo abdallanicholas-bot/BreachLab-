@@ -12,6 +12,7 @@ from .mail.indicators import WEB, inspect_link
 from .mail.parser import CONTROL
 from .mail.service import parse_in_worker
 from .storage import database
+from .watchlist import matches
 from .workspace import Input
 
 router = APIRouter(prefix="/api/inspect")
@@ -28,12 +29,14 @@ class Lookup(Input):
 
 
 @router.post("/url")
-def address(data: Address):
+def address(data: Address, request: Request):
     if not WEB.fullmatch(data.url) or CONTROL.search(data.url):
         raise HTTPException(422, "Enter a full HTTP or HTTPS URL without spaces.")
     result = inspect_link(data.url)
     if not result["host"]:
         raise HTTPException(422, "The URL has no readable host.")
+    if matches(result["host"], request.app.state.indicators):
+        result["flags"].append("Host matches local watchlist")
     return result
 
 
@@ -46,7 +49,10 @@ async def inspect(request: Request):
     raw = await request.body()
     if not raw or not name or len(name) > 255 or CONTROL.search(name) or any(c in name for c in "/\\\r\n:"):
         raise HTTPException(422, "Choose a nonempty file with a simple name.")
-    return await run_in_threadpool(parse_in_worker, raw, name)
+    record = await run_in_threadpool(parse_in_worker, raw, name)
+    if matches(record["sha256"], request.app.state.indicators):
+        record["flags"].append("Digest matches local watchlist")
+    return record
 
 
 def provider(kind, value, key):

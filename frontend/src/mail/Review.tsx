@@ -9,6 +9,7 @@ import { Verdict } from './EmailTable.tsx'
 
 interface Report {
   lab_id?: string
+  watchlist: string[]
   id: string
   name: string
   source: string
@@ -152,6 +153,7 @@ export function Review({ id, ...props }: ViewProps & { id: string }) {
       <div>
         <section className="panel block">
           <h2>{report.subject}</h2>
+          {data.watchlist.length > 0 && <Notice>Current local watchlist matches · {data.watchlist.join(', ')}</Notice>}
           <Fields rows={[
             ['From', report.sender], ['Reply-To', report.reply_to], ['To', report.to], ['Cc', report.cc], ['Message date', report.date],
           ]} />

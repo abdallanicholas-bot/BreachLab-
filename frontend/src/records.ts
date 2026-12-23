@@ -30,6 +30,8 @@ export interface Analysis {
   evidence_id: string
 }
 export interface Workspace {
+  role: string
+  name: string
   reputation: boolean
   storage: string
   schema: number
@@ -38,7 +40,7 @@ export interface Workspace {
   cases: Summary[]
   analyses: Analysis[]
   preferences: Preferences
-  activity: { id: number; created_at: string; action: string; target: string }[]
+  activity: { id: number; created_at: string; action: string; target: string; actor: string }[]
 }
 export interface ViewProps {
   workspace: Workspace

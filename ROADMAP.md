@@ -13,5 +13,5 @@ Each step needs a working build, passing tests, updated docs and an explicit rec
 | 6 | Complete | Added independent saved topologies, device settings, dragging, links, segments, firewall policies and revision checks. |
 | 7 | Complete | Added repeatable synthetic containment, identity and segmentation scenarios, objectives, event logs, hints and revision history. |
 | 8 | Complete | Connected synthetic runs and training email to preserved evidence, timelines, indicators and saved case narratives. JSON export and print-to-PDF are available. |
-| 9 | Evaluation | Additional isolation, integrations, advanced analytics and multi-user design |
+| 9 | Local features complete | Added named local analyst and report-review accounts, custom replayable policy goals, interactive event relationships, offline indicator matching and text reports. VM hosting and detonation remain deferred. |
 | 10 | Planned | Security, accessibility, performance and recovery checks, release documentation |

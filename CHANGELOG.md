@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23 · Milestone 9 · Advanced local features
+
+Added named local analyst and report-review accounts, custom replayable policy goals, interactive event relationships, offline indicator matching and text reports. VM hosting and detonation remain deferred.
+
 ## 2026-12-23 · Milestone 8 · Connected investigation reports
 
 Connected synthetic runs and training email to preserved evidence, timelines, indicators and saved case narratives. JSON export and print-to-PDF are available.

@@ -25,7 +25,7 @@ class Note(Input):
 
 
 def history(db, key, action, detail):
-    db.execute("INSERT INTO custody(evidence_id, stamp, action, detail) VALUES (?, ?, ?, ?)",
+    db.execute("INSERT INTO custody(evidence_id, stamp, action, detail, actor) VALUES (?, ?, ?, ?, current_actor())",
                (key, now(), action, detail))
 
 

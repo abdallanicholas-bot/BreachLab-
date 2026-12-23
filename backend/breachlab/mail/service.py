@@ -11,6 +11,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Header, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 
+from ..watchlist import matches
 from ..storage import audit, database, now
 from .parser import CONTROL
 
@@ -99,6 +100,10 @@ def analysis(request: Request, key: str):
     item = dict(row)
     item["result"] = json.loads(item["result"])
     item["cases"] = list(map(dict, cases))
+    indicators = request.app.state.indicators
+    item["watchlist"] = [v for v in [item["sha256"],
+        *(f["sha256"] for f in item["result"]["attachments"]),
+        *(u["host"] for u in item["result"]["urls"])] if matches(v, indicators)]
     return item
 
 

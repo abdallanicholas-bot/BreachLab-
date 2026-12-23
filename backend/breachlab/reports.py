@@ -13,6 +13,7 @@ from .mail.parser import parse_message
 from .mail.service import VERSION
 from .storage import audit, database, now
 from .timeline import FIELDS, JOIN, insert_events
+from .watchlist import matches
 from .workspace import Input
 
 router = APIRouter(prefix="/api")
@@ -127,4 +128,7 @@ def combined(db, case):
 def generate(request: Request, case: str):
     with database(request.app.state.database) as db:
         db.execute("BEGIN")
-        return combined(db, case)
+        report = combined(db, case)
+        values = [i["value"] for i in report["indicators"]] + [e["sha256"] for e in report["evidence"]]
+        report["watchlist"] = [v for v in values if matches(v, request.app.state.indicators)]
+        return report

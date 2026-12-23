@@ -74,3 +74,7 @@ POST `/api/labs/{id}/runs` with the displayed scenario name and current revision
 ## Connected investigation reports
 
 POST `/api/runs/{id}/cases/{case_id}` with a case ID or `new`. GET and PUT `/api/cases/{id}/report` serve the current snapshot and edit the narrative. Browser tests print to an in-memory PDF, check JSON download and reopen saved observations.
+
+## Advanced local features
+
+Test roles with two separate browser profiles. Changing the role requires revocation and reissue. Offline lists are capped at 8 MiB and 100,000 unique indicators. The Custom exercise adds a typed goal object to the existing run request. Tests cover removed grants, API permissions, actor attribution, custom objective replay and relationship traversal.
