@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23 · Milestone 4 · Evidence and custody
+
+Implemented case evidence ingestion, source metadata, SHA-256 verification and append-only history. Local database owners can still modify storage.
+
 ## 2026-12-23 · Milestone 3 · URL and attachment inspection
 
 Added dedicated local inspection, signature and ZIP metadata checks and optional VirusTotal lookups. Provider requests tested with mocked responses only.

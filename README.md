@@ -60,3 +60,7 @@ Open the **private local link** printed in the terminal. Keep it private because
 ## URL and attachment inspection
 
 In Phishing Analysis expand **Inspect a URL or file separately**. Checks stay local and transient. Matching a signature does not prove a file is safe. Set `BREACHLAB_VT_KEY` in the server environment only if licensed for your use. Confirming a lookup sends the selected ASCII domain or SHA-256, API key and network metadata to VirusTotal over HTTPS. No full URLs or file contents are submitted. Read [provider restrictions](https://docs.virustotal.com/reference/public-vs-premium-api) first. Public keys have noncommercial restrictions.
+
+## Evidence and custody
+
+Choose **Forensics**, select a case, choose a file and record its source. Expand a row to verify its bytes again, append a custody note or follow a linked analysis. A mismatch requires independent review. Keep original evidence outside the application.

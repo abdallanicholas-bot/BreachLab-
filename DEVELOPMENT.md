@@ -54,3 +54,7 @@ Add numbered, append-only SQL files under `backend/breachlab/migrations`. Test u
 ## URL and attachment inspection
 
 POST `/api/inspect/url` with a URL field or `/api/inspect/file` with bytes and a percent-encoded X-Filename. Optional reports use POST `/api/inspect/reputation` with kind, value and explicit consent. Configure credentials in the process environment only. Provider tests substitute an HTTP client.
+
+## Evidence and custody
+
+POST raw input to `/api/cases/{id}/evidence` with percent-encoded X-Filename and X-Origin. GET the same route to list. POST to `/api/evidence/{id}/verify` or `/notes` and GET `/history`. Tests cover cross-case isolation, tampering and malformed files.

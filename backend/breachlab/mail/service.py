@@ -39,16 +39,16 @@ def parse_in_worker(raw: bytes, filename: str | None = None) -> dict:
     return result
 
 
-def analyze(path: Path, raw: bytes, name: str, source: str) -> dict:
+def analyze(path: Path, raw: bytes, name: str, source: str, case=None, origin="") -> dict:
     digest = hashlib.sha256(raw).hexdigest()
     report = parse_in_worker(raw)
     key, evidence_id = uuid4().hex, uuid4().hex
     timestamp = now()
     with database(path) as db:
         db.execute(
-            """INSERT INTO evidence(id, name, source, raw, size, sha256, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?)""",
-            (evidence_id, name, source, raw, len(raw), digest, timestamp),
+            """INSERT INTO evidence(id, name, source, raw, size, sha256, created_at, origin)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            (evidence_id, name, source, raw, len(raw), digest, timestamp, origin),
         )
         stored = db.execute("SELECT raw FROM evidence WHERE id = ?", (evidence_id,)).fetchone()[0]
         if hashlib.sha256(stored).hexdigest() != digest:
@@ -59,8 +59,11 @@ def analyze(path: Path, raw: bytes, name: str, source: str) -> dict:
             (key, evidence_id, VERSION, report["subject"], report["assessment"],
              json.dumps(report), timestamp),
         )
+        if case:
+            db.execute("INSERT INTO case_evidence VALUES (?,?,?)", (case, evidence_id, timestamp))
+            db.execute("UPDATE investigations SET updated_at=? WHERE id=?", (timestamp, case))
         audit(db, "Email analyzed", key)
-    return {"id": key}
+    return {"id": key, "evidence_id": evidence_id}
 
 
 @router.post("", status_code=201)

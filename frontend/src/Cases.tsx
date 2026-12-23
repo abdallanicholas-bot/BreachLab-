@@ -62,6 +62,7 @@ export function CaseEditor({ id, workspace, onSave }: ViewProps & { id: string }
       description={data ? 'Opened ' + formatTime(data.created_at, workspace.preferences) : 'Start a local case. You can add more details as you investigate.'} />
     {data && <section className="panel">
       <div className="panel-head"><h2>Linked email evidence · {data.analyses.length}</h2>
+        <a href={'#/forensics/' + id}>Evidence inventory →</a>
         <a href="#/phishing">Open phishing analysis →</a>
       </div>
       {data.analyses.length > 0 && <EmailTable items={data.analyses} prefs={workspace.preferences} />}

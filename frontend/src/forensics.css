@@ -1,0 +1,13 @@
+.case-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; margin-bottom: 20px; }
+.case-bar label { width: min(450px, 100%); display: flex; gap: 12px; align-items: center; color: var(--muted); }
+.case-bar select { min-width: 0; margin: 0; color: #f1f4fb; }
+.evidence { padding: 18px 22px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.evidence summary { line-height: 1.8; }
+.evidence small { display: block; color: var(--muted); font-weight: 420; margin-left: 17px; }
+.chain { padding-top: 14px; display: grid; gap: 12px; font-size: 13px; }
+.chain .tools { padding: 0; }
+.chain input { flex: 1; min-width: min(225px, 100%); margin: 0; }
+.entry { padding: 5px 15px; border-left: 2px solid var(--accent); color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.entry strong { color: #ecf5ff; }
+.entry p { margin-top: 5px; }
+.pair > * { min-width: 0; }

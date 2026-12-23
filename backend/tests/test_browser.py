@@ -128,3 +128,19 @@ class BrowserTest(LocalServer):
         page.get_by_label("Inspect a file").set_input_files({
             "name": "picture.jpg", "mimeType": "image/jpeg", "buffer": b"%PDF-1.0"})
         page.get_by_text("Signature differs from extension").wait_for()
+
+    def test_inventory(self):
+        self.api("cases", "POST", {"name": "Device review", "classification": "Other"}, 201)
+        p = self.page
+        p.reload()
+        p.get_by_role("link", name="Forensics").click()
+        p.get_by_label("Source file").set_input_files({"name": "events.log", "mimeType": "text/plain",
+                                                   "buffer": b"2026-05-01T10:00:00Z File created"})
+        p.get_by_label("Acquired from").fill("Workstation")
+        p.get_by_role("button", name="Import evidence").click()
+        p.locator("summary").filter(has_text="events.log").click()
+        p.get_by_role("button", name="Verify SHA-256").click()
+        p.locator("summary").get_by_text("Verified").wait_for()
+        p.get_by_label("Custody note").fill("Rechecked")
+        p.get_by_role("button", name="Append note").click()
+        p.get_by_text("Rechecked", exact=True).wait_for()

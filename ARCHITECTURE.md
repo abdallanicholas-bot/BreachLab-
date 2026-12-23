@@ -54,3 +54,7 @@ Treat email, headers, URLs, logs and attachment metadata as untrusted data. Disp
 ## URL and attachment inspection
 
 The email worker also inspects standalone file signatures and ZIP directories under the same bounds. The provider client permits two validated identifier types, one TLS destination, no redirects and at most four calls per minute and 500 per rolling day per database. Other clients using the key share its provider quota. The service does not follow URLs. Redirect hints and internationalized names are heuristic only.
+
+## Evidence and custody
+
+Schema 004 captures inserts and links with SQLite triggers, including historical links labeled as prior. Analysis and custody actions append history. The database administrator can bypass these controls. Custody records are local working notes, without independent timestamps or digital signatures.
