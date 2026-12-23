@@ -66,3 +66,7 @@ Upload UTF-8 CSV with a header, JSON objects, arrays, JSONL, Chrome Browser Hist
 ## Virtual network builder
 
 POST `/api/labs` creates a lab. GET and PUT `/api/labs/{id}` read and save revisioned snapshots. Duplicate by posting the topology as a new lab.
+
+## Defensive exercises
+
+POST `/api/labs/{id}/runs` with the displayed scenario name and current revision. GET the same path for history. Tests run the pure policy engine with sockets and subprocess launches blocked and verify denial, alternate paths and successful remediation.

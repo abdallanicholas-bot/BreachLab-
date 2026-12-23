@@ -178,3 +178,14 @@ class BrowserTest(LocalServer):
         p.get_by_text("Save copy").click()
         p.get_by_text("North office · copy", exact=True).first.wait_for(state="attached")
         self.assertEqual(len(self.api()["labs"]), 2)
+
+    def test_replay(self):
+        p = self.page
+        p.get_by_role("link", name="Cyber Range").click()
+        p.get_by_role("button", name="Save lab").click()
+        p.get_by_role("button", name="Run exercise").click()
+        p.get_by_text("Changes needed").wait_for()
+        p.get_by_label("Isolate device").check()
+        p.get_by_role("button", name="Save lab").click()
+        p.get_by_role("button", name="Run exercise").click()
+        p.locator(".lesson .tag").get_by_text("Objective complete").wait_for()

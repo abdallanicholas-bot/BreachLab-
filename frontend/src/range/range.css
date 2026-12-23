@@ -18,3 +18,8 @@
   .lab-grid { grid-template-columns: minmax(0,1fr); }
   .config { border-top: 1px solid var(--border); border-left: 0; }
 }
+
+.exercises { margin-top: 20px; }
+.lesson { display: flex; flex-direction: column; gap: 15px; align-items: start; min-width: 0; }
+.lesson label { width: 100%; }
+.lesson details p { margin-top: 10px; }

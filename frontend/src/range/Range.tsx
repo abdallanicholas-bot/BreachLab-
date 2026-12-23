@@ -4,11 +4,12 @@ import { request, json } from '../api.ts'
 import { Heading, Notice } from '../ui.tsx'
 import { useRecord, useSave } from '../shared.tsx'
 import type { ViewProps } from '../records.ts'
+import { Exercises } from './Exercises.tsx'
 import { Canvas } from './Canvas.tsx'
 import { device, devices, services, starter, type Device, type Lab, type Kind } from './model.ts'
 import './range.css'
 
-function Editor({ id, initial, onSave }: ViewProps & { id: string; initial: Lab }) {
+function Editor({ id, initial, onSave, workspace }: ViewProps & { id: string; initial: Lab }) {
   const [lab, setLab] = useState(initial)
   const [dirty, setDirty] = useState(!id)
   const { nodes, edges } = lab.topology
@@ -85,6 +86,8 @@ function Editor({ id, initial, onSave }: ViewProps & { id: string; initial: Lab 
         </div> : <div className="empty"><p>Add a device to begin.</p></div>}
       </div>
     </section>
+    {id ? <Exercises id={id} revision={lab.revision} dirty={dirty} workspace={workspace} onSave={onSave} /> :
+      <div className="panel block exercises"><h2>Defensive exercises</h2><p>Save this lab to practice containment, identity controls and segmentation.</p></div>}
   </>
 }
 

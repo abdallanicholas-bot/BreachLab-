@@ -66,3 +66,7 @@ Schema 005 stores a versioned derived index with source and record references. T
 ## Virtual network builder
 
 Topologies contain at most 32 devices and 80 undirected edges. The model rejects duplicate addresses, dangling endpoints and parallel edges. Addresses represent simulation labels. There is no hypervisor, packet forwarding or system configuration.
+
+## Defensive exercises
+
+The model follows undirected links through switches, routers and firewalls between the first workstation and first server. A segment or subnet difference triggers crossing rules. Isolation removes a node from reachable paths. Scenarios grade simulated decisions and preserve the topology snapshot used for each run. There is no protocol emulation, scanning, credential testing or execution.

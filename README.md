@@ -72,3 +72,7 @@ Select **Forensics → Timeline → Build timeline** after adding sources. Filte
 ## Virtual network builder
 
 Open **Cyber Range**. Adjust the starter network or remove nodes to build your own. Select a device to edit its CIDR, operating system, services or controls. Connect devices in the side panel, drag nodes on the canvas and choose Save lab or Save copy. The lab selector reopens a saved version. Unsaved edits are discarded when leaving.
+
+## Defensive exercises
+
+Save the starter lab. Scroll to **Defensive exercises**, choose a lesson and run a baseline. Change isolation, access or firewall controls and save. Run again and compare the last 50 results. Events and timestamps are synthetic. No real credentials, targets or traffic are involved.

@@ -11,7 +11,7 @@ Each step needs a working build, passing tests, updated docs and an explicit rec
 | 4 | Complete | Implemented case evidence ingestion, source metadata, SHA-256 verification and append-only history. Local database owners can still modify storage. |
 | 5 | Complete | Implemented EVTX, UTF-8 logs, CSV, JSON, JSONL, browser history and email events, UTC normalization, filtering, process views and correlation leads. |
 | 6 | Complete | Added independent saved topologies, device settings, dragging, links, segments, firewall policies and revision checks. |
-| 7 | Planned | Synthetic incident exercises, defensive controls, replay and objectives |
+| 7 | Complete | Added repeatable synthetic containment, identity and segmentation scenarios, objectives, event logs, hints and revision history. |
 | 8 | Partial | Email and case links work in both directions. Linked simulation events, shared indicators and combined reports remain. |
 | 9 | Evaluation | Additional isolation, integrations, advanced analytics and multi-user design |
 | 10 | Planned | Security, accessibility, performance and recovery checks, release documentation |
