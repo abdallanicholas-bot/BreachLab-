@@ -1,20 +1,51 @@
 # BreachLab
 
-BreachLab is a local-first workspace for investigating suspicious email. Inspect a message, keep its original bytes and SHA-256 digest, and link the findings to an incident without sending content to a third party.
+**Version 0.2.0 · Local release**
 
-**Milestones 0–8 are implemented.** The range uses synthetic events and local policy models. Use a trusted local computer. Named accounts and reviewer access are optional.
+BreachLab brings email analysis, digital forensics and defensive training into one workspace. Run a simulated incident, preserve the generated logs and email in a case, review the timeline and export a report. You can also import your own authorized evidence.
+
+Use a trusted computer. The range models devices and policy decisions locally. It creates no real machines or traffic. External reputation checks are optional and require confirmation.
 
 | Available now | What you can do |
 | --- | --- |
 | Dashboard | See counts, review recent cases and follow activity back to a record. A new workspace starts empty. |
-| Phishing Analysis | Upload an `.eml` file or paste raw text. Review decoded headers, reported SPF, DKIM and DMARC, body text, defanged web links, attachment metadata and SHA-256 hashes. Export a JSON analysis. |
+| Phishing Analysis | Upload an `.eml` file or paste raw text. Review decoded headers, reported SPF, DKIM and DMARC, body text, defanged web links, attachment metadata and SHA-256 hashes. Check URL structure and file signatures, review optional reputation results and export JSON. |
 | Investigations | Start a case from an email or link it to an existing case. Record notes, change status, filter and search. Reopen associated analyses without re-importing. |
 | Forensics | Preserve sources, verify digests, record custody and reconstruct a timeline across files. |
 | Cyber Range | Edit a virtual topology and replay defensive exercises using saved settings. |
-| Reports | Combine findings, evidence, lab history and timelines in JSON or a printable PDF. |
+| Reports | Combine findings, evidence, lab history and timelines in JSON, plain text or a printable PDF. |
 | Settings | Choose local or UTC time, table density and whether to show recent activity. |
 
-## Run locally
+## Quick start from the ZIP
+
+Install **Python 3.12** with pip and venv, and **Node.js 24** with npm. Extract the entire ZIP into a writable folder. Open a terminal in the folder containing `launch.py`. Git is optional.
+
+**Windows PowerShell**
+
+```powershell
+py -3.12 launch.py
+```
+
+**Linux or macOS**
+
+```sh
+python3.12 launch.py
+```
+
+The first run downloads dependencies, creates `.venv`, builds the interface and starts the server. Open the **private link** printed in the terminal. It contains a full-access launch key. Keep the terminal open while working. Stop the server with Ctrl+C. Run the same command to reopen your cases with a new link.
+
+- Add `--setup-only` to prepare the installation without starting it, `--rebuild` to reinstall dependencies and rebuild, or `--port 8010` if port 8000 is busy.
+- If Python is named `python` or `python3`, check its version with `--version` and substitute that command. If npm is missing after setup, reopen the terminal.
+- Upgrading an existing workspace? [Back it up first](#backup-and-recovery). The server applies database migrations at startup.
+
+### First investigation
+
+1. Open **Cyber Range**, save the starter lab and run **Containment**. Select **Investigate run** with **A new training case**.
+2. In **Forensics**, expand `training.eml`, select **Verify SHA-256**, then open **Email analysis**. Compare the reported authentication result with the attachment and link details.
+3. Return to the case in **Forensics → Timeline**. Select a process event to inspect relationships. The training events are indexed automatically.
+4. Open **Case report**. Select **Edit narrative**, record observations and uncertainties, save, then choose an export. To repeat the exercise, go back to the saved lab, isolate the workstation and save it before running again.
+
+## Manual installation
 
 Use Git, Python 3.12, Node.js 24 and npm. The following commands clone the project and build the interface. If you already have the repository open, start at the virtual environment step.
 
@@ -30,7 +61,7 @@ cd backend
 python -m breachlab
 ```
 
-On Windows PowerShell, use `.\.venv\Scripts\Activate.ps1` in place of `source .venv/bin/activate`. On systems where Python 3 is called `python3`, use that command to create the environment.
+For manual installation on Windows PowerShell, use `.\.venv\Scripts\Activate.ps1` in place of `source .venv/bin/activate`. On systems where Python 3 is called `python3`, use that command to create the environment.
 
 Open the **private local link** printed in the terminal. Keep it private because it contains the current launch key. If prompted to unlock, paste only the characters after `#key=`. A restart creates a new key. Press Ctrl+C to stop. To resume later, activate the environment and run `python -m breachlab` from `backend/`.
 
@@ -54,7 +85,13 @@ Open the **private local link** printed in the terminal. Keep it private because
 - The server listens on `127.0.0.1:8000`. Choose another local port with `--port 8010`.
 - The default database is `~/.breachlab/workspace.sqlite3`. Set `BREACHLAB_HOME` to a private directory outside the checkout to isolate a workspace. Stop the server before backing up the directory.
 - Use a trusted computer with protected storage. SQLite data is **unencrypted**. Locking clears this tab's key. Restart the server to invalidate the temporary launch key. Revoke named keys individually.
-- Processing is local unless you confirm an external lookup. Do not expose this development build to a network. There is no in-app deletion, retention policy or independent custody attestation.
+- Processing is local unless you confirm an external lookup. Keep the server on loopback. There is no in-app deletion, retention policy or independent custody attestation.
+
+## Backup and recovery
+
+Stop BreachLab before copying the entire workspace folder. The default is `%USERPROFILE%\.breachlab` on Windows and `~/.breachlab` on Linux or macOS. If you set `BREACHLAB_HOME`, back up that folder instead. Store the copy privately. It includes original evidence, case notes, account grants and logs.
+
+Extract a new release into its own folder and start it with the same workspace location. Check a known case, reopen its notes and verify an evidence digest. To recover, stop the server and point `BREACHLAB_HOME` to a **separate copy** of the saved folder. Preserve the failed workspace for review. Restore with the matching release or a newer one. An older backup may restore accounts that were later revoked. Check the list and revoke any obsolete keys before use.
 
 ## Project guides
 
@@ -66,11 +103,11 @@ In Phishing Analysis expand **Inspect a URL or file separately**. Checks stay lo
 
 ## Evidence and custody
 
-Choose **Forensics**, select a case, choose a file and record its source. Expand a row to verify its bytes again, append a custody note or follow a linked analysis. A mismatch requires independent review. Keep original evidence outside the application.
+Choose **Forensics**, select a case, choose a file and record its source. Each file can be up to 2 MiB. Supported formats include Windows EVTX, EML, UTF-8 text and syslog, CSV, JSON and JSONL. Use a header row with distinct names for CSV. JSON may contain event objects, an array, or an export with an `events` or `Browser History` array. JSONL requires one object per line. Expand a row to verify its bytes again, append a custody note or follow a linked analysis. A mismatch requires independent review. Keep original evidence outside the application.
 
 ## Forensic timeline
 
-Select **Forensics → Timeline → Build timeline** after adding sources. Filter by category, time, source or text. Choose a row to inspect its original time, filter by actor, host or indicator, and review potential relationships. Process trees cover the visible page. Times without zones assume UTC. Traditional syslog uses the import year. Missing times sort last.
+Select **Forensics → Timeline → Build timeline** after adding sources. Filter by category, time, source or text. Choose a row to inspect its original time, filter by actor, host or indicator, and review potential relationships. Process trees cover the visible page. Times without zones assume UTC. Traditional syslog uses the import year. Missing times sort last. Indexing accepts up to 20,000 events per file, subject to parsing and output limits. Indexing errors leave the source in the inventory. Review warnings and keep the original when splitting larger inputs into documented extracts.
 
 ## Virtual network builder
 
@@ -82,7 +119,7 @@ Save the starter lab. Scroll to **Defensive exercises**, choose a lesson and run
 
 ## Connected investigation reports
 
-In a saved lab choose **Run exercise → Investigate run**. Select a new or existing case. Containment also generates a synthetic email. Open the case in Forensics to review sources and the indexed timeline. Choose **Case report → Edit narrative** to separate observations, hypotheses, uncertainties, conclusions and next steps. Save changes, then export JSON or choose **Print / Save PDF** and your browser’s Save as PDF destination. Reports show up to 500 events and 1,000 indicator values. Exports contain sensitive data.
+In a saved lab choose **Run exercise → Investigate run**. Select a new or existing case. Containment also generates a synthetic email. Open the case in Forensics to review sources and the indexed timeline. Choose **Case report → Edit narrative** to separate observations, hypotheses, uncertainties, conclusions and next steps. Save changes, then export JSON or choose **Print / Save PDF** and your browser’s Save as PDF destination. Reports show up to 500 events, 1,000 event-to-source pairs and 1,000 indicator values. A warning identifies shortened results. Exports contain sensitive data.
 
 ## Advanced local features
 
@@ -92,4 +129,8 @@ Set `BREACHLAB_INDICATORS` to a trusted local UTF-8 list with one ASCII hostname
 
 ### Optional local accounts
 
-From `backend/`, use `python -m breachlab --analyst NAME` or `python -m breachlab --reviewer NAME` with the same workspace directory as the server. Store the printed key privately. Open the bare loopback URL in a separate browser profile and enter the key. Use `python -m breachlab --accounts` to list names and `python -m breachlab --revoke NAME` to revoke future API access. Named keys persist across restarts. The private server launch link is a separate, full-access credential. Reviewers can read and export **all** case reports including notes. Analysts can change all cases. Keep the terminal and database under a trusted operator’s control.
+Activate the project’s virtual environment and open `backend/`. Use `python -m breachlab --analyst NAME` or `python -m breachlab --reviewer NAME` with the same workspace directory as the server. Store the printed key privately. Open the bare loopback URL in a separate browser profile and enter the key. Use `python -m breachlab --accounts` to list names and `python -m breachlab --revoke NAME` to revoke future API access. Named keys persist across restarts. The private server launch link is a separate, full-access credential. Reviewers can read and export **all** case reports including notes. Analysts can change all cases. Keep the terminal and database under a trusted operator’s control.
+
+## Release checks
+
+The 0.2.0 checks covered clean setup on Linux with Python 3.12 and Node 24, Chromium workflows, EVTX input, a 20,000-event index and upgrades from schema 2. The [development guide](DEVELOPMENT.md) describes the tests and optional fixtures. Windows and macOS setup instructions have not been exercised on those platforms. The optional VirusTotal client was tested with simulated responses only.

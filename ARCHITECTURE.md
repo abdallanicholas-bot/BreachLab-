@@ -82,3 +82,11 @@ Named keys are randomly generated 256-bit bearer credentials. SQLite holds only 
 ### Isolation evaluation
 
 This build has no verified VM or attachment-detonation boundary. No guest control plane or malware execution is included. These would require an independently hardened runtime, isolated storage, explicit egress controls, resource ceilings, clean reset and platform tests. The current subprocess limits only bound supported parsing work.
+
+## Release checks
+
+The launcher creates a project-local virtual environment. A digest of the package manifests, lockfile, frontend sources and build configuration controls repeat setup. A missing build or an explicit rebuild also triggers installation. The digest is a cache key. Only run a trusted source package.
+
+Migration 010 adds time, category and custody lookup indexes. The UI requests handling history when an evidence row opens and cancels obsolete read requests. The server validates evidence in a worker with a restricted environment, checks the digest before parsing and rechecks stored bytes inside the write transaction before inserting events. Indexing a previously indexed item is skipped. Use explicit verification for later integrity checks. The report flags known mismatches and omissions when the timeline or indicator limits are reached.
+
+Event timestamps retain the original representation alongside their UTC millisecond value where available. Browser export microseconds stay available for comparison. In the segmentation exercise, the visibility of service labels depends only on saved settings and the modeled path.

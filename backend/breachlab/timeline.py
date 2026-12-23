@@ -26,7 +26,10 @@ def index_source(path, key):
     with database(path) as db:
         item = db.execute("SELECT * FROM evidence WHERE id=?", (key,)).fetchone()
         mail = db.execute("SELECT result FROM analyses WHERE evidence_id=? AND kind='email'", (key,)).fetchone()
-    if hashlib.sha256(item["raw"]).hexdigest() != item["sha256"]:
+    observed = hashlib.sha256(item["raw"]).hexdigest()
+    if observed != item["sha256"]:
+        with database(path) as db:
+            history(db, key, "Mismatch", observed)
         raise HTTPException(409, "Hash mismatch. Review custody history.")
     year = int(item["created_at"][:4])
     if mail:
@@ -40,6 +43,9 @@ def index_source(path, key):
         db.execute("BEGIN IMMEDIATE")
         if db.execute("SELECT 1 FROM events WHERE evidence_id=?", (key,)).fetchone():
             return 0
+        current = db.execute("SELECT raw,sha256 FROM evidence WHERE id=?", (key,)).fetchone()
+        if current["sha256"] != observed or hashlib.sha256(current["raw"]).hexdigest() != observed:
+            raise HTTPException(409, "Evidence changed while indexing. Verify before retrying.")
         insert_events(db, key, events)
     return len(events)
 

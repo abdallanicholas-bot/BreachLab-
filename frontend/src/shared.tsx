@@ -10,9 +10,10 @@ export function useRecord<T>(path: string | null) {
     if (!path) return
     setError('')
     let current = true
-    request<T>(path).then(value => { if (current) setData(value) })
+    const controller = new AbortController()
+    request<T>(path, { signal: controller.signal }).then(value => { if (current) setData(value) })
       .catch(e => { if (current) setError(e.message) })
-    return () => { current = false }
+    return () => { current = false; controller.abort() }
   }, [path])
   return { data, error }
 }

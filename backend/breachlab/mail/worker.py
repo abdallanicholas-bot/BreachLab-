@@ -16,15 +16,22 @@ def main():
     try:
         raw = sys.stdin.buffer.read()
         if len(sys.argv) == 3:
-            from ..logs import parse_log
-            output = parse_log(raw, sys.argv[1], int(sys.argv[2]))
+            from ..logs import parse_log, validate
+            if sys.argv[1] == "validate":
+                try:
+                    validate(raw, sys.argv[2])
+                except Exception:
+                    raise InvalidMessage("Malformed evidence. Check the file type, structure and UTF-8 encoding.") from None
+                output = {"valid": True}
+            else:
+                output = parse_log(raw, sys.argv[1], int(sys.argv[2]))
         elif len(sys.argv) == 2:
             output = inspect_file(sys.argv[1], raw, "Unknown")
         else:
             output = parse_message(raw)
         encoded = json.dumps(output, ensure_ascii=True, separators=(",", ":"))
         if len(encoded) > (24 if len(sys.argv) == 3 else 3) * 1024 * 1024:
-            raise InvalidMessage("Decoded message is too large for review.")
+            raise InvalidMessage("Decoded content is too large for review.")
     except InvalidMessage as exc:
         encoded = json.dumps({"error": str(exc)})
     except Exception:

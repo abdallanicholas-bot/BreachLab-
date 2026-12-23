@@ -6,7 +6,7 @@ import { Relations } from './Relations.tsx'
 import { Notice } from './ui.tsx'
 
 interface EventRow {
-  id: number; stamp: string | null; original: string; assumption: string; source: string; ordinal: number
+  id: number; lab_id: string | null; stamp: string | null; original: string; assumption: string; source: string; ordinal: number
   description: string; actor: string; host: string; pid: string; parent: string; indicator: string; category: string
 }
 interface Page { rows: EventRow[]; total: number; counts: Record<string, number>; sources: Record<string, string> }
@@ -110,7 +110,7 @@ export function Timeline({ id }: { id: string }) {
         {tree ? <Processes rows={data?.rows ?? []} pick={pick}/> : <div className="chronology">
           {!total && <div className="empty"><p>No events yet. Build the timeline or adjust the filters.</p></div>}
           {data?.rows.map(row => <button className="event" aria-pressed={selected === row.id} onClick={() => pick(row.id)} key={row.id}>
-            <span><Time event={row}/> · {row.category} · {row.source}</span>
+            <span><Time event={row}/> · {row.lab_id && '[Simulation] '}{row.category} · {row.source}</span>
             <span>{row.description.slice(0, 220)}</span>
           </button>)}
         </div>}

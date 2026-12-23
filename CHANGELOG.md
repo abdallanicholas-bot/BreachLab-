@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23 · Milestone 10 · Release checks
+
+Prepared 0.2.0 with a local launcher, migration and recovery checks, bounded file validation, timeline indexes, clearer report limits and follow-up integrity checks. Verified a clean Linux installation.
+
 ## 2026-12-23 · Milestone 9 · Advanced local features
 
 Added named local analyst and report-review accounts, custom replayable policy goals, interactive event relationships, offline indicator matching and text reports. VM hosting and detonation remain deferred.

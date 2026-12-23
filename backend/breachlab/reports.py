@@ -110,8 +110,9 @@ def combined(db, case):
         for value in [u["host"] for u in result["urls"]] + [f["sha256"] for f in result["attachments"]]:
             if value:
                 sources.setdefault(value, set()).add(row["evidence_id"])
-    for value, key in db.execute("SELECT DISTINCT v.indicator,v.evidence_id" + JOIN +
-                                 " AND v.indicator!='' LIMIT 1001", (case,)):
+    pairs = db.execute("SELECT DISTINCT v.indicator,v.evidence_id" + JOIN +
+                       " AND v.indicator!='' ORDER BY v.indicator,v.evidence_id LIMIT 1001", (case,)).fetchall()
+    for value, key in pairs[:1000]:
         sources.setdefault(value, set()).add(key)
     rows = db.execute(FIELDS + JOIN + " ORDER BY v.stamp IS NULL,v.stamp,v.id LIMIT 501", (case,))
     timeline = list(map(dict, rows))
@@ -121,6 +122,7 @@ def combined(db, case):
             "revision": report["revision"] if report else 0, "at": now(),
             "sections": json.loads(report["sections"]) if report else {},
             "timeline": timeline[:500], "truncated": len(timeline) > 500,
+            "indicators_truncated": len(pairs) > 1000 or len(sources) > 1000,
             "indicators": [{"value": k, "sources": sorted(v)} for k, v in list(sources.items())[:1000]]}
 
 

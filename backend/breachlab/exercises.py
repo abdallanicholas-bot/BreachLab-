@@ -65,7 +65,8 @@ def simulate(graph, scenario, start, goal=None):
         station = next((n for n in graph.nodes if n.id == goal.source and n.kind == "Workstation"), None)
         server = next((n for n in graph.nodes if n.id == goal.target and n.kind == "Server"), None)
     if not station or not server or not reachable(graph, station, server, False):
-        raise HTTPException(422, "Connect the first workstation and server through your topology before running.")
+        pair = "selected" if scenario == "Custom" else "first"
+        raise HTTPException(422, f"Connect the {pair} workstation and server through your topology before running.")
     allowed = reachable(graph, station, server, True)
     events = []
 
@@ -101,7 +102,9 @@ def simulate(graph, scenario, start, goal=None):
         explanation = "Stronger access checks can reject this modeled request while keeping the service available."
     else:
         complete = not allowed and not any(n.isolated for n in graph.nodes)
-        log("Network", "Synthetic service inventory reviewed", indicator=server.address.split("/")[0])
+        visible = sorted(set(server.services)) if allowed else []
+        summary = ", ".join(visible) or ("No services configured" if allowed else "Hidden by policy")
+        log("Network", "Service visibility in this model · " + summary, server, indicator=server.address.split("/")[0])
         log("Network", "Policy permits a path" if allowed else "No permitted path to restricted server")
         log("Alert", "Review alternate paths and boundary rules" if not complete else "Segmentation objective met")
         explanation = "One unfiltered path can defeat a boundary rule. Preserve connectivity and enforce the policy on every path."

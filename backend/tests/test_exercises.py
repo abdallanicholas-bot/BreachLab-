@@ -16,13 +16,17 @@ class ExercisesTest(LocalServer):
                 "subprocess.Popen", side_effect=AssertionError("execution")):
             for scenario in ("Identity", "Containment", "Segmentation"):
                 self.assertFalse(simulate(graph, scenario, start)["completed"])
+            baseline = simulate(graph, "Segmentation", start)["events"][0]
+            self.assertIn("Files, Identity", baseline["description"])
             graph.nodes[2].hardened = True
             self.assertTrue(simulate(graph, "Identity", start)["completed"])
             graph.nodes[0].isolated = True
             self.assertTrue(simulate(graph, "Containment", start)["completed"])
             graph.nodes[0].isolated = False
             graph.nodes[1].policy = "Block crossing"
-            self.assertTrue(simulate(graph, "Segmentation", start)["completed"])
+            segmented = simulate(graph, "Segmentation", start)
+            self.assertTrue(segmented["completed"])
+            self.assertIn("Hidden by policy", segmented["events"][0]["description"])
             graph.edges.append(Edge(a="A", b="C"))
             self.assertFalse(simulate(graph, "Segmentation", start)["completed"])
 

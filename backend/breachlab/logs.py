@@ -7,6 +7,7 @@ from datetime import datetime, UTC
 from email.utils import parsedate_to_datetime
 
 from .mail.indicators import defang
+from .mail.parser import CONTROL
 
 PREFIX = re.compile(r"^(\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)?|[A-Z][a-z]{2}\s+\d{1,2} \d\d:\d\d:\d\d)\s+(.*)")
 CLASSES = {
@@ -20,6 +21,32 @@ CLASSES = {
 }
 WINDOWS = {4624: "Authentication", 4625: "Authentication", 4634: "Authentication",
            4688: "Process", 4689: "Process", 4663: "File", 5156: "Network", 5152: "Network"}
+
+
+def validate(raw, kind):
+    if kind == "evtx":
+        if (not raw.startswith(b"ElfFile\x00") or len(raw) < 69632
+                or raw[4096:4104] != b"ElfChnk\x00"):
+            raise ValueError
+        return
+    text = raw.decode("utf-8-sig")
+    if "\x00" in text or not text.strip():
+        raise ValueError
+    if kind == "csv":
+        rows = csv.reader(io.StringIO(text), strict=True)
+        header = next(rows, [])
+        if len(header) < 2 or len({h.strip().casefold() for h in header}) != len(header) or not all(h.strip() for h in header):
+            raise ValueError
+        if any(len(row) != len(header) for row in rows if row):
+            raise ValueError
+    if kind in ("json", "jsonl"):
+        if kind == "jsonl":
+            if any(line.strip() and not isinstance(json.loads(line), dict) for line in io.StringIO(text)):
+                raise ValueError
+        else:
+            docs = json.loads(text)
+            if not isinstance(docs, dict) and not (isinstance(docs, list) and all(isinstance(d, dict) for d in docs)):
+                raise ValueError
 
 
 def timestamp(value, year):
@@ -102,15 +129,22 @@ def rows(raw, kind):
 def normalize(row, year):
     if not isinstance(row, dict):
         raise ValueError
-    fields = {str(k).lower(): str(v) for k, v in row.items() if v is not None}
+    fields = {str(k).strip().lower(): CONTROL.sub("�", str(v)) for k, v in row.items() if v is not None}
 
     def get(*keys):
         return next((fields[k] for k in keys if fields.get(k)), "")
 
     original = get("timestamp", "time", "datetime", "date", "created_at", "last_visit_time", "modified")
-    if not original and get("time_usec").isdigit():
-        original = str(int(get("time_usec")) // 1000)
-    stamp, note = timestamp(original, year)
+    if not original and get("time_usec"):
+        original = get("time_usec")
+        if re.fullmatch(r"[0-9]{1,17}", original):
+            stamp = datetime.fromtimestamp(int(original) // 1000000, UTC).replace(
+                microsecond=int(original) % 1000000).isoformat(timespec="milliseconds")
+            note = "Converted from Unix microseconds."
+        else:
+            stamp, note = None, "Invalid microsecond timestamp."
+    else:
+        stamp, note = timestamp(original, year)
     description = get("description", "message", "event", "title", "action", "path", "url") or str(row)
     kind = get("category", "type")
     if kind.lower() in {key.lower() for key in CLASSES} | {"windows"}:
@@ -121,7 +155,7 @@ def normalize(row, year):
                         "Browser" if get("url") else "Other")
     if len(description) > 750:
         note += " Display shortened."
-    return dict(stamp=stamp, original=original[:120], assumption=note, description=defang(description[:750]),
+    return dict(stamp=stamp, original=original[:120], assumption=note, description=defang(CONTROL.sub("�", description[:750])),
                 category=category, actor=get("user", "actor", "username")[:100],
                 host=get("host", "computer", "device")[:140], pid=get("pid", "process_id")[:40],
                 parent=get("ppid", "parent", "parent_id")[:40],

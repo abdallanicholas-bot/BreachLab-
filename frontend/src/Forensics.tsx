@@ -54,6 +54,7 @@ function History({ item, refresh, workspace }: ViewProps & { item: Evidence; ref
 
 function Inventory({ id, ...props }: ViewProps & { id: string }) {
   const [version, setVersion] = useState(0)
+  const [opened, setOpened] = useState<Set<string>>(new Set())
   const [query, setQuery] = useState('')
   const path = 'cases/' + id + '/evidence'
   const { data, error } = useRecord<{ items: Evidence[] }>(path + '?v=' + version)
@@ -92,12 +93,14 @@ function Inventory({ id, ...props }: ViewProps & { id: string }) {
         <SearchInput placeholder="Search evidence, source or digest" value={query} onChange={setQuery}/></div>
       {error && <Notice error>{error}</Notice>}
       {shown?.length === 0 && <div className="empty"><p>{query ? 'No matching items.' : 'Import a source or link an email to this case.'}</p></div>}
-      {shown?.map(item => <details key={item.id} className="evidence">
+      {shown?.map(item => <details key={item.id} className="evidence" onToggle={e => {
+        if (e.currentTarget.open) setOpened(previous => new Set(previous).add(item.id))
+      }}>
         <summary>{item.name} <span className={'tag ' + (item.integrity === 'Mismatch' ? 'coral' : item.integrity ? 'mint' : '')}>
           {item.integrity ?? 'Checked at import'}</span>
           <small>{item.source} · {formatTime(item.created_at, props.workspace.preferences)}</small>
         </summary>
-        <History {...props} item={item} refresh={refresh} />
+        {opened.has(item.id) && <History {...props} item={item} refresh={refresh} />}
       </details>)}
     </section>
   </>
@@ -106,7 +109,8 @@ function Inventory({ id, ...props }: ViewProps & { id: string }) {
 export function Forensics({ id, ...props }: ViewProps & { id: string }) {
   const [timeline, view] = useState(false)
   const cases = props.workspace.cases
-  const selected = cases.find(row => row.id === id) ?? cases[0]
+  const selected = id ? cases.find(row => row.id === id) : cases[0]
+  if (id && !selected) return <Notice error>Unknown case. <a href="#/forensics">Select an investigation</a></Notice>
   return <>
     <Heading title="Forensics" description="Preserve original evidence and review its handling history.">
       <a className="btn" href="#/investigations/new"><Plus size={16} />New investigation</a>

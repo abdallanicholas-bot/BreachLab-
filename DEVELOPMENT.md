@@ -78,3 +78,9 @@ POST `/api/runs/{id}/cases/{case_id}` with a case ID or `new`. GET and PUT `/api
 ## Advanced local features
 
 Test roles with two separate browser profiles. Changing the role requires revocation and reissue. Offline lists are capped at 8 MiB and 100,000 unique indicators. The Custom exercise adds a typed goal object to the existing run request. Tests cover removed grants, API permissions, actor attribution, custom objective replay and relationship traversal.
+
+## Release checks
+
+For 0.2.0, extract a fresh source archive outside the working tree and run `python3.12 launch.py --setup-only`. Check the resulting virtual environment with `python -m pip check` after activation. Repeat setup and confirm it reuses the build. Run the test commands above with both optional fixtures enabled. Then start the launcher with an alternate local port and a disposable workspace. Verify a reviewer key, an analyst key and revocation before removing the disposable workspace.
+
+The Linux release run passed 4 Node tests and 49 Python tests, including 12 Chromium workflows. It used Python 3.12, Node 24 and a separate EVTX fixture. Additional checks covered startup, restart, persisted cases, development proxy writes, printed report content and 360, 768 and 1280 pixel viewports. The release tests exercise migration from schema 2, copied backups, SQLite integrity, malformed input, digest mismatches, 20,000 events, indexing limits and report truncation. Native Windows and macOS execution and live provider requests are unverified.

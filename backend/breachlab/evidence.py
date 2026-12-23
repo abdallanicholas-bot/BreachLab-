@@ -1,8 +1,5 @@
 """Case evidence, immutable source copies and append-only custody events."""
-import csv
 import hashlib
-import io
-import json
 from pathlib import Path
 from urllib.parse import unquote
 from uuid import uuid4
@@ -12,7 +9,7 @@ from pydantic import Field
 from starlette.concurrency import run_in_threadpool
 
 from .mail.parser import CONTROL
-from .mail.service import analyze
+from .mail.service import analyze, parse_in_worker
 from .storage import audit, database, now
 from .workspace import Input
 
@@ -51,27 +48,6 @@ def inventory(request: Request, case: str):
         return {"items": evidence_list(db, case)}
 
 
-def validate(raw, kind):
-    if kind == "evtx":
-        if not raw.startswith(b"ElfFile\x00") or len(raw) < 4096:
-            raise ValueError
-        return
-    text = raw.decode("utf-8-sig")
-    if "\x00" in text or not text.strip():
-        raise ValueError
-    if kind == "csv":
-        rows = csv.reader(io.StringIO(text), strict=True)
-        header = next(rows, [])
-        if len(header) < 2 or len(set(header)) != len(header) or not all(header):
-            raise ValueError
-        if any(len(row) != len(header) for row in rows if row):
-            raise ValueError
-    if kind in ("json", "jsonl"):
-        docs = [json.loads(line) for line in text.splitlines() if line.strip()] if kind == "jsonl" else json.loads(text)
-        if not isinstance(docs, dict) and not (isinstance(docs, list) and all(isinstance(d, dict) for d in docs)):
-            raise ValueError
-
-
 def preserve(db, case, name, kind, origin, raw, lab=None):
     key, stamp = uuid4().hex, now()
     digest = hashlib.sha256(raw).hexdigest()
@@ -94,10 +70,7 @@ def ingest(path, case, name, origin, raw):
         require_case(db, case)
     if kind == "eml":
         return analyze(path, raw, name, "file", case, origin)
-    try:
-        validate(raw, kind)
-    except (ValueError, RecursionError, csv.Error):
-        raise HTTPException(422, "Malformed evidence. Check the file type, structure and UTF-8 encoding.") from None
+    parse_in_worker(raw, validation=kind)
     with database(path) as db:
         key = preserve(db, case, name, kind, origin, raw)
     return {"evidence_id": key}

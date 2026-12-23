@@ -17,7 +17,7 @@ interface Report {
   indicators: { value: string; sources: string[] }[]
   timeline: { id: number; stamp: string | null; category: string; description: string; evidence_id: string;
     original: string; assumption: string; source: string; lab_id: string | null }[]
-  truncated: boolean
+  indicators_truncated: boolean; truncated: boolean
 }
 
 function Draft({ report, onSave, readOnly }: { readOnly: boolean; report: Report; onSave: ViewProps['onSave'] }) {
@@ -57,6 +57,7 @@ function Draft({ report, onSave, readOnly }: { readOnly: boolean; report: Report
       <p>{item.classification} · {item.status} · Opened {item.created_at}</p>
       <p className="mono">{item.id} · Snapshot {report.at}</p>
       <h2>Incident summary</h2><p>{item.description || 'No description recorded.'}</p>
+      {report.evidence.some(e => e.integrity === 'Mismatch') && <Notice error>Evidence integrity mismatch. Treat associated events as unverified and inspect custody history.</Notice>}
       {report.labs.length > 0 && <Notice>This report includes synthetic exercises. Simulated events are identified below.</Notice>}
       {(Object.keys(titles) as (keyof Sections)[]).map(key => <section key={key}>
         <h2>{titles[key]}</h2>
@@ -78,6 +79,7 @@ function Draft({ report, onSave, readOnly }: { readOnly: boolean; report: Report
       {report.watchlist.length > 0 && <Notice>Current offline watchlist matches · {report.watchlist.join(', ')}</Notice>}
       <h2>Indicators · {report.indicators.length}</h2>
       <p>Up to 1,000 host, file, hash or event values with source IDs. Shared values alone do not prove a connection.</p>
+      {report.indicators_truncated && <Notice>Some indicators or source links were omitted. Review the full timeline before drawing conclusions.</Notice>}
       {report.indicators.map(i => <p className="mono" key={i.value}>{i.value} · {i.sources.join(', ')}</p>)}
       <h2>Indexed timeline · UTC</h2>
       <p>Build the timeline in Forensics after each import, then reopen this report. {report.truncated && 'Only the first 500 events are included.'}</p>
@@ -94,7 +96,8 @@ function ReportView({ id, onSave, readOnly }: { readOnly: boolean; id: string; o
 
 export function Reports({ workspace, id, onSave }: ViewProps & { id: string }) {
   const readOnly = workspace.role === 'reviewer'
-  const current = workspace.cases.find(c => c.id === id) ?? workspace.cases[0]
+  const current = id ? workspace.cases.find(c => c.id === id) : workspace.cases[0]
+  if (id && !current) return <Notice error>Unknown case. <a href="#/reports">Select a report</a></Notice>
   return <>
     <Heading title="Reports" description={readOnly ? 'Read-only access to case reports.' : 'Review the snapshot and save your narrative before exporting.'}>
       {!readOnly && <a href="#/investigations">Investigations →</a>}

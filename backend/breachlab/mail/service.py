@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -20,20 +21,23 @@ slots = threading.BoundedSemaphore(2)
 VERSION = "email-2"
 
 
-def parse_in_worker(raw: bytes, filename: str | None = None, *, log=None) -> dict:
+def parse_in_worker(raw: bytes, filename: str | None = None, *, log=None, validation=None) -> dict:
     if not slots.acquire(blocking=False):
         raise HTTPException(429, "Two analyses are already running. Try again shortly.")
     args = list(log) if log else ([filename] if filename else [])
+    if validation:
+        args = ["validate", validation]
     try:
         process = subprocess.run(
             [sys.executable, "-m", "breachlab.mail.worker", *args],
             cwd=Path(__file__).resolve().parents[2], input=raw,
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             check=True, timeout=5, shell=False,
+            env={k: v for k, v in os.environ.items() if k in ("SYSTEMROOT", "WINDIR", "LANG", "LC_ALL", "TMP", "TEMP")},
         )
         result = json.loads(process.stdout)
     except (subprocess.SubprocessError, ValueError):
-        raise HTTPException(422, "This message could not be parsed within the processing limits.") from None
+        raise HTTPException(422, "This input could not be parsed within the processing limits.") from None
     finally:
         slots.release()
     if "error" in result:
