@@ -1,0 +1,47 @@
+import logging
+import sqlite3
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from .boundary import LocalBoundary
+from .storage import database, initialize
+
+log = logging.getLogger("uvicorn.error")
+
+
+def create_app(path: Path, key: str) -> FastAPI:
+    if not key:
+        raise ValueError("A workspace key is required")
+    initialize(path)
+    app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
+    app.state.database = path
+    dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+    app.state.dist = dist
+    app.add_middleware(LocalBoundary, key=key)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_input(request: Request, exc: RequestValidationError):
+        return JSONResponse({"detail": "Check the supplied fields and try again."}, 422)
+
+    @app.exception_handler(sqlite3.Error)
+    async def storage_error(request: Request, exc: sqlite3.Error):
+        log.error("Workspace database error (%s)", type(exc).__name__)
+        return JSONResponse({"detail": "Storage unavailable. Check the local server."}, 503)
+
+    @app.get("/api/workspace")
+    def workspace():
+        with database(path) as db:
+            schema = db.execute("PRAGMA user_version").fetchone()[0]
+        return {"schema": schema, "storage": "SQLite"}
+
+    @app.get("/")
+    def index():
+        return FileResponse(dist / "index.html")
+
+    if (dist / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=dist / "assets"))
+    return app

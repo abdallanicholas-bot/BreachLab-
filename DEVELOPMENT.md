@@ -1,0 +1,37 @@
+# Development
+
+Start with the runtime setup in [README.md](README.md). Use Python 3.12 and Node 24. The frontend uses React, TypeScript, Vite, Lucide and bundled Inter and JetBrains Mono fonts. Use `npm ci` with the committed lockfile. The backend uses FastAPI, Pydantic, Uvicorn and Python's SQLite driver.
+
+## Edit and reload
+
+From the repository root, activate the virtual environment. Start two terminals.
+
+```sh
+# Terminal 1
+cd backend
+python -m breachlab --dev
+
+# Terminal 2, from the root
+npm --prefix frontend run dev
+```
+
+Open the private link printed in terminal 1 once Vite starts. The dev proxy preserves the local Host header and forwards only `/api` to port 8000. Restart Python after backend edits. Use synthetic input during development. The built version serves its own assets under a stricter content security policy.
+
+## Verify a change
+
+From the repository root with the virtual environment active, run the following. The browser tests use the built frontend and a temporary real SQLite database. API tests use Python's standard library and a real loopback HTTP server.
+
+```sh
+npm --prefix frontend test
+npm --prefix frontend run build
+python -m pip install -r backend/requirements-dev.txt
+python -m playwright install chromium
+cd backend
+BREACHLAB_BROWSER=1 python -m unittest discover -s tests -v
+```
+
+In PowerShell, set `$env:BREACHLAB_BROWSER="1"` before running `python -m unittest discover -s tests -v`. Set `CHROMIUM_PATH` to an existing Chromium executable to skip the browser download. Without `BREACHLAB_BROWSER`, the suite skips browser tests. Keep all test artifacts synthetic and never commit local evidence or keys.
+
+## Change discipline
+
+Add numbered, append-only SQL files under `backend/breachlab/migrations`. Test upgrades and fresh initialization. Keep heavy parsing outside write transactions, use parameterized SQL and include audit entries in the same transaction as the mutation. Add new views under `frontend/src` and keep route names stable. Document changes and remaining limitations in the roadmap and changelog.
