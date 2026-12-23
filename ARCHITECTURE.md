@@ -62,3 +62,7 @@ Schema 004 captures inserts and links with SQLite triggers, including historical
 ## Forensic timeline
 
 Schema 005 stores a versioned derived index with source and record references. The worker reads EVTX with the Rust-backed evtx Python package, single-threaded and with checksum validation. An index is built once per evidence ID and shared by cases linking that evidence. Working limits are 20,000 rows per file, 60 rows per page and 20 suggestions within 15 minutes by actor, indicator or host and parent process. Coincidence, PID reuse and clock differences limit these heuristics. Interpret abbreviations and inferred dates against originals.
+
+## Virtual network builder
+
+Topologies contain at most 32 devices and 80 undirected edges. The model rejects duplicate addresses, dangling endpoints and parallel edges. Addresses represent simulation labels. There is no hypervisor, packet forwarding or system configuration.

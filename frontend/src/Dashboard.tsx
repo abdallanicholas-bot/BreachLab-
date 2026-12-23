@@ -45,13 +45,14 @@ function RecentActivity({ workspace }: { workspace: Workspace }) {
       <ul className="feed">{workspace.activity.slice(0, 5).map(event => {
         const record = workspace.cases.find(c => c.id === event.target)
         const analysis = workspace.analyses.find(a => a.id === event.target)
+        const lab = workspace.labs.find(l => l.id === event.target)
         const Icon = record ? FolderOpen : analysis ? MailSearch : Settings2
-        const href = record ? '#/investigations/' + record.id : analysis ? '#/phishing/' + analysis.id : '#/settings'
+        const href = record ? '#/investigations/' + record.id : analysis ? '#/phishing/' + analysis.id : lab ? '#/range/' + lab.id : '#/settings'
         return <li key={event.id}>
           <a href={href}>
             <Icon size={16} />
             <span>{event.action}
-              <small>{record?.name ?? analysis?.title}</small>
+              <small>{record?.name ?? analysis?.title ?? lab?.name}</small>
               <time>{formatTime(event.created_at, workspace.preferences)}</time>
             </span>
           </a>
@@ -87,6 +88,8 @@ export function Dashboard({ workspace }: ViewProps) {
         <a className="btn" href="#/phishing"><MailSearch size={16} />Analyze email</a>
       </div>
     </section>
+    {workspace.labs.length > 0 && <div className="case-bar"><span className="label">Saved labs · {workspace.labs.length}</span>
+      {workspace.labs.slice(0, 3).map(lab => <a key={lab.id} href={'#/range/' + lab.id}>{lab.name} →</a>)}</div>}
     <div className={preferences.show_activity ? 'split' : ''}>
       <section className="panel">
         <div className="panel-head"><h2>Recent investigations</h2><a href="#/investigations">View all <ArrowRight size={14} /></a></div>

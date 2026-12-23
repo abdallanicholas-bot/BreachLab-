@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23 · Milestone 6 · Virtual network builder
+
+Added independent saved topologies, device settings, dragging, links, segments, firewall policies and revision checks.
+
 ## 2026-12-23 · Milestone 5 · Forensic timeline
 
 Implemented EVTX, UTF-8 logs, CSV, JSON, JSONL, browser history and email events, UTC normalization, filtering, process views and correlation leads.

@@ -68,3 +68,7 @@ Choose **Forensics**, select a case, choose a file and record its source. Expand
 ## Forensic timeline
 
 Select **Forensics → Timeline → Build timeline** after adding sources. Filter by category, time, source or text. Choose a row to inspect its original time, filter by actor, host or indicator, and review potential relationships. Process trees cover the visible page. Times without zones assume UTC. Traditional syslog uses the import year. Missing times sort last.
+
+## Virtual network builder
+
+Open **Cyber Range**. Adjust the starter network or remove nodes to build your own. Select a device to edit its CIDR, operating system, services or controls. Connect devices in the side panel, drag nodes on the canvas and choose Save lab or Save copy. The lab selector reopens a saved version. Unsaved edits are discarded when leaving.

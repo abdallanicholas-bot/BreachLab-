@@ -62,3 +62,7 @@ POST raw input to `/api/cases/{id}/evidence` with percent-encoded X-Filename and
 ## Forensic timeline
 
 Upload UTF-8 CSV with a header, JSON objects, arrays, JSONL, Chrome Browser History exports, ISO-prefixed text, traditional syslog or EVTX. Use timestamp, category, description, user, host, pid, ppid and indicator fields. POST `/api/cases/{id}/events` indexes pending items. GET accepts q, category, source, start, end and offset. Set `BREACHLAB_TEST_EVTX` to a small authorized EVTX file to run the binary fixture test. The release check used the upstream evtx project's seven-record Security_short_selected.evtx sample outside this repository.
+
+## Virtual network builder
+
+POST `/api/labs` creates a lab. GET and PUT `/api/labs/{id}` read and save revisioned snapshots. Duplicate by posting the topology as a new lab.

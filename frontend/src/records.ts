@@ -34,6 +34,7 @@ export interface Workspace {
   storage: string
   schema: number
   evidence_count: number
+  labs: { id: string; name: string; revision: number; updated_at: string }[]
   cases: Summary[]
   analyses: Analysis[]
   preferences: Preferences

@@ -7,6 +7,7 @@ import './style.css'
 import { ApiError, hasKey, launchKey, request, setKey } from './api.ts'
 import type { Workspace } from './records.ts'
 import { CaseEditor, CaseIndex } from './Cases.tsx'
+import { Range } from './range/Range.tsx'
 import { Forensics } from './Forensics.tsx'
 import { Dashboard } from './Dashboard.tsx'
 import { Settings } from './Settings.tsx'
@@ -112,6 +113,7 @@ function App() {
       case 'investigations': return id ? <CaseEditor key={id} id={id} {...props} /> : <CaseIndex {...props} />
       case 'phishing': return id ? <Review key={id} {...props} id={id} /> : <Inbox {...props} />
       case 'forensics': return <Forensics id={id} {...props} />
+      case 'range': return <Range key={id} id={id} {...props} />
       case 'settings': return <Settings {...props} />
       default: return <Planned page={page} />
     }

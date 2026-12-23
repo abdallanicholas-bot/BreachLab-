@@ -52,10 +52,11 @@ def workspace(request: Request):
         events = db.execute(
             "SELECT id, created_at, action, target FROM audit ORDER BY id DESC LIMIT 8"
         ).fetchall()
+        labs = db.execute("SELECT id, name, revision, updated_at FROM labs ORDER BY updated_at DESC").fetchall()
         count = db.execute("SELECT count(*) FROM evidence").fetchone()[0]
     return {
         "reputation": bool(os.environ.get("BREACHLAB_VT_KEY")), "schema": schema, "storage": "SQLite", "preferences": prefs, "evidence_count": count,
-        "cases": list(map(dict, cases)), "analyses": list(map(dict, analyses)),
+        "labs": list(map(dict, labs)), "cases": list(map(dict, cases)), "analyses": list(map(dict, analyses)),
         "activity": list(map(dict, events)) if prefs["show_activity"] else [],
     }
 
