@@ -8,15 +8,19 @@ from support import LocalServer
 
 @unittest.skipUnless(os.environ.get("BREACHLAB_BROWSER"), "Set BREACHLAB_BROWSER to run Chromium")
 class BrowserTest(LocalServer):
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
         from playwright.sync_api import sync_playwright
 
         playwright = sync_playwright().start()
-        self.addCleanup(playwright.stop)
-        browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
-        self.addCleanup(browser.close)
-        self.page = browser.new_page()
+        cls.addClassCleanup(playwright.stop)
+        cls.browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+        cls.addClassCleanup(cls.browser.close)
+
+    def setUp(self):
+        super().setUp()
+        self.page = self.browser.new_page()
+        self.addCleanup(self.page.close)
         self.page.set_default_timeout(5000)
         self.errors = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
@@ -102,7 +106,7 @@ class BrowserTest(LocalServer):
                b'<a href="https://example.invalid/view">Review</a><img src="https://example.invalid/pixel">'
                b'<script>window.executed = true</script>')
         page.get_by_role("link", name="Analyze email").click()
-        page.locator("input[type=file]").set_input_files({
+        page.locator("input[type=file][accept]").set_input_files({
             "name": "message.eml", "mimeType": "message/rfc822", "buffer": raw,
         })
         page.get_by_role("button", name="Analyze email").click()
@@ -113,3 +117,14 @@ class BrowserTest(LocalServer):
         page.get_by_role("button", name="URLs").click()
         self.assertEqual(page.locator(".detail a, .detail img, .detail script").count(), 0)
         page.get_by_text("hxxps://example[.]invalid/pixel").wait_for()
+
+    def test_standalone(self):
+        page = self.page
+        page.get_by_role("link", name="Analyze email").click()
+        page.get_by_text("Inspect a URL or file separately").click()
+        page.get_by_label("URL to inspect").fill("https://example.test/passive")
+        page.get_by_role("button", name="Inspect URL").click()
+        page.get_by_text("hxxps://example[.]test/passive", exact=True).wait_for()
+        page.get_by_label("Inspect a file").set_input_files({
+            "name": "picture.jpg", "mimeType": "image/jpeg", "buffer": b"%PDF-1.0"})
+        page.get_by_text("Signature differs from extension").wait_for()

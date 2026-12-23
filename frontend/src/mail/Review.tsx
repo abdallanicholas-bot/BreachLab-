@@ -4,6 +4,7 @@ import { json, request } from '../api.ts'
 import { formatTime, type ViewProps } from '../records.ts'
 import { SearchInput, useRecord, useSave } from '../shared.tsx'
 import { Heading, Notice } from '../ui.tsx'
+import { FileDetails, Reputation, type Artifact } from './Inspect.tsx'
 import { Verdict } from './EmailTable.tsx'
 
 interface Report {
@@ -23,7 +24,7 @@ interface Report {
     findings: { title: string; detail: string; next_step: string; severity: string }[]
     limitations: string[]
     urls: { display: string; host: string; flags: string[] }[]
-    attachments: { name: string; declared_type: string; size: number; sha256: string }[]
+    attachments: Artifact[]
   }
 }
 
@@ -81,7 +82,7 @@ function Findings({ report }: { report: Report['result'] }) {
       <p>These checks use message content only. A single flag cannot establish intent. A message with no flags can still be harmful.</p>
     </div>
     {report.limitations.length > 0 && <Notice>{report.limitations.join(' ')}</Notice>}
-    {report.findings.map(f => <div className="finding" key={f.title}>
+    {report.findings.map((f, i) => <div className="finding" key={i}>
       <h3><ShieldAlert size={16} /> {f.title} <Verdict value={f.severity} /></h3>
       <p>{f.detail}</p><p><b>Next step</b> {f.next_step}</p>
     </div>)}
@@ -94,7 +95,7 @@ function Findings({ report }: { report: Report['result'] }) {
   </>
 }
 
-function Details({ report }: { report: Report['result'] }) {
+function Details({ report, enabled }: { report: Report['result']; enabled: boolean }) {
   const [tab, setTab] = useState('Findings')
   const [query, setQuery] = useState('')
   const filteredHeaders = report.headers.filter(pair => pair.join(' ').toLowerCase().includes(query.toLowerCase()))
@@ -121,6 +122,7 @@ function Details({ report }: { report: Report['result'] }) {
         {report.urls.map((url, i) => <div className="finding" key={i}>
           <h3><Link2 size={16} />{url.host || 'Unrecognized host'}</h3>
           <code>{url.display}</code><p>{url.flags.join(' · ') || 'No structural flags'}</p>
+          {enabled && <Reputation value={url.host} />}
         </div>)}
       </>}
       {tab === 'Attachments' && <>
@@ -128,7 +130,7 @@ function Details({ report }: { report: Report['result'] }) {
         {!report.attachments.length && <p>No attachments extracted.</p>}
         {report.attachments.map((item, i) => <div className="finding" key={i}>
           <h3><Paperclip size={16} />{item.name}</h3>
-          <p>{item.declared_type} · {item.size.toLocaleString()} bytes</p><code>SHA-256 · {item.sha256}</code>
+          <FileDetails item={item} enabled={enabled} />
         </div>)}
       </>}
     </div>
@@ -153,7 +155,7 @@ export function Review({ id, ...props }: ViewProps & { id: string }) {
             ['From', report.sender], ['Reply-To', report.reply_to], ['To', report.to], ['Cc', report.cc], ['Message date', report.date],
           ]} />
         </section>
-        <Details report={report} />
+        <Details report={report} enabled={props.workspace.reputation} />
       </div>
       <div>
         <LinkCase {...props} report={data} />

@@ -38,7 +38,16 @@ def inspect_link(value: str) -> dict:
             pass
         if "\\" in parts.netloc or "%" in parts.netloc:
             flags.append("Ambiguous host syntax")
-        _ = parts.port
+        if parts.port and parts.port not in (80, 443):
+            flags.append("Unusual port")
+        if len(host.split(".")) > 5:
+            flags.append("Deep subdomain chain")
+        if re.search(r"(?:^|&)(?:url|next|redirect|return|target)=", parts.query, re.I):
+            flags.append("Possible redirect parameter")
+        if re.search(r"%(?:2f|40|5c|25)", value, re.I):
+            flags.append("Encoded delimiters")
+        if not host.isascii() and re.search("[a-z]", host.split(".")[0]):
+            flags.append("Check for mixed-script lookalikes")
     except ValueError:
         flags.append("Invalid address or port")
     return {"display": defang(value), "host": host.replace(".", "[.]"), "flags": flags}
@@ -87,6 +96,12 @@ def assess(report: dict, sender: str, reply: str, repeated_sender: bool) -> None
     if any(item["name"].lower().rstrip(". ").endswith(ACTIVE) for item in report["attachments"]):
         flag("Potentially active attachment", "A filename indicates executable content, a script or a macro-enabled document.",
              "Keep it closed. Compare its hash with trusted internal records.", True)
+    for item in report["attachments"]:
+        if item["flags"]:
+            elevated = any(f.startswith("Potentially active") for f in item["flags"])
+            flag("Attachment inspection · " + item["name"], ", ".join(item["flags"]),
+                 "Verify the file type and source. Keep it closed during triage.", elevated)
+    report["confidence"] = "Limited to local indicators. No independent confirmation."
     if report["limitations"]:
         flag("Incomplete extraction", "Part of this message could not be represented fully.",
              "Read the parsing notes before drawing conclusions.")

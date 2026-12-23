@@ -33,6 +33,7 @@ export function Settings({ workspace, onSave }: ViewProps) {
     </form>
     <section className="panel editor">
       <h2><Database size={17} /> Local storage</h2>
+      <p>VirusTotal · {workspace.reputation ? 'Configured. Each lookup requires confirmation.' : 'Disabled. No external lookups.'}</p>
       <p>{workspace.storage} · Schema {workspace.schema} · Single user</p>
       <p>This workspace stores unencrypted data on this computer. Use a protected disk. Locking the tab clears its key. Restarting the server invalidates all keys.</p>
     </section>

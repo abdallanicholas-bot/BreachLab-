@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23 · Milestone 3 · URL and attachment inspection
+
+Added dedicated local inspection, signature and ZIP metadata checks and optional VirusTotal lookups. Provider requests tested with mocked responses only.
+
 ## 2026-12-23 · Milestone 2
 
 - Added local file and paste ingestion, a user-loaded training fixture, a bounded MIME worker and transactional preservation of original bytes with SHA-256 readback.

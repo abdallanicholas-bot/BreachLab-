@@ -16,15 +16,15 @@ from .parser import CONTROL
 
 router = APIRouter(prefix="/api/analyses")
 slots = threading.BoundedSemaphore(2)
-VERSION = "email-1"
+VERSION = "email-2"
 
 
-def parse_in_worker(raw: bytes) -> dict:
+def parse_in_worker(raw: bytes, filename: str | None = None) -> dict:
     if not slots.acquire(blocking=False):
         raise HTTPException(429, "Two analyses are already running. Try again shortly.")
     try:
         process = subprocess.run(
-            [sys.executable, "-m", "breachlab.mail.worker"],
+            [sys.executable, "-m", "breachlab.mail.worker", *([filename] if filename else [])],
             cwd=Path(__file__).resolve().parents[2], input=raw,
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             check=True, timeout=5, shell=False,

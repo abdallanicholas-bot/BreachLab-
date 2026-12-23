@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from .inspection import router as inspection_router
 from .boundary import LocalBoundary
 from .mail.service import router as mail_router
 from .storage import initialize
@@ -36,6 +37,7 @@ def create_app(path: Path, key: str) -> FastAPI:
 
     app.include_router(workspace_router)
     app.include_router(mail_router)
+    app.include_router(inspection_router)
 
     @app.get("/")
     def index():

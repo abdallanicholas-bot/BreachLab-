@@ -30,6 +30,7 @@ export interface Analysis {
   evidence_id: string
 }
 export interface Workspace {
+  reputation: boolean
   storage: string
   schema: number
   evidence_count: number

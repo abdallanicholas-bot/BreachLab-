@@ -50,3 +50,7 @@ The authentication parser reads common method/result tokens from Authentication-
 ## Boundaries for later modules
 
 Treat email, headers, URLs, logs and attachment metadata as untrusted data. Display plain text and inert indicators only. No embedded document renderer, automatic navigation or execution. Large or complex parsers need separate resource limits. External enrichment must start disabled and disclose exactly which data is sent. Training stays synthetic. Any future workloads require a separate execution boundary with no implicit host or network access. Backups and reports must respect evidence sensitivity.
+
+## URL and attachment inspection
+
+The email worker also inspects standalone file signatures and ZIP directories under the same bounds. The provider client permits two validated identifier types, one TLS destination, no redirects and at most four calls per minute and 500 per rolling day per database. Other clients using the key share its provider quota. The service does not follow URLs. Redirect hints and internationalized names are heuristic only.

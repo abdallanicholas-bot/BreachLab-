@@ -6,6 +6,7 @@ import { SearchInput, useSave } from '../shared.tsx'
 import type { ViewProps } from '../records.ts'
 import { EmailTable } from './EmailTable.tsx'
 import './mail.css'
+import { Inspect } from './Inspect.tsx'
 
 // Reserved test domains and documentation IP. Only loaded into the editor on request.
 const training = [
@@ -117,6 +118,7 @@ export function Inbox({ workspace, onSave }: ViewProps) {
         </button>
       </div>
     </section>
+    <Inspect enabled={workspace.reputation} />
     {workspace.analyses.length > 0 && <section className="panel">
       <div className="panel-head"><h2>Saved analyses</h2>
         <SearchInput placeholder="Search by subject, assessment or ID" value={search} onChange={setSearch} />

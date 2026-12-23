@@ -1,3 +1,4 @@
+import os
 from typing import Literal
 from uuid import uuid4
 
@@ -53,7 +54,7 @@ def workspace(request: Request):
         ).fetchall()
         count = db.execute("SELECT count(*) FROM evidence").fetchone()[0]
     return {
-        "schema": schema, "storage": "SQLite", "preferences": prefs, "evidence_count": count,
+        "reputation": bool(os.environ.get("BREACHLAB_VT_KEY")), "schema": schema, "storage": "SQLite", "preferences": prefs, "evidence_count": count,
         "cases": list(map(dict, cases)), "analyses": list(map(dict, analyses)),
         "activity": list(map(dict, events)) if prefs["show_activity"] else [],
     }

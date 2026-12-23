@@ -61,3 +61,10 @@ dd { color: #d7e0ec; margin: 0; }
   .finding h3 { display: block; }
   .finding h3 > * { margin: 4px; }
 }
+
+.standalone { padding: 20px; margin-bottom: 20px; }
+summary { cursor: pointer; font-weight: 560; }
+.standalone > * + * { margin-top: 14px; }
+.standalone .tools { padding: 0; }
+.standalone .tools input { flex: 1; min-width: 160px; margin: 0; }
+.review-result code, .finding summary { overflow-wrap: anywhere; }

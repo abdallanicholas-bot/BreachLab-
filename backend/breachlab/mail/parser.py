@@ -1,4 +1,4 @@
-import hashlib
+from .artifacts import inspect_file
 import re
 from email import policy
 from email.header import decode_header
@@ -134,11 +134,8 @@ def parse_message(raw: bytes) -> dict:
             raise InvalidMessage("A MIME part has invalid encoding or structure.")
         filename = part.get_filename()
         if filename or part.get_content_disposition() == "attachment" or kind not in ("text/plain", "text/html"):
-            result["attachments"].append({
-                "name": defang(header_text(filename or "(unnamed)", notes)),
-                "declared_type": clean(kind, notes), "size": len(content),
-                "sha256": hashlib.sha256(content).hexdigest(),
-            })
+            result["attachments"].append(inspect_file(
+                header_text(filename or "(unnamed)", notes), content, clean(kind, notes)))
             continue
 
         if len(content) > remaining:

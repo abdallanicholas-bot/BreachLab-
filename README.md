@@ -56,3 +56,7 @@ Open the **private local link** printed in the terminal. Keep it private because
 ## Project guides
 
 [Architecture and trust boundaries](ARCHITECTURE.md) · [Development and tests](DEVELOPMENT.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+
+## URL and attachment inspection
+
+In Phishing Analysis expand **Inspect a URL or file separately**. Checks stay local and transient. Matching a signature does not prove a file is safe. Set `BREACHLAB_VT_KEY` in the server environment only if licensed for your use. Confirming a lookup sends the selected ASCII domain or SHA-256, API key and network metadata to VirusTotal over HTTPS. No full URLs or file contents are submitted. Read [provider restrictions](https://docs.virustotal.com/reference/public-vs-premium-api) first. Public keys have noncommercial restrictions.

@@ -50,3 +50,7 @@ Use a temporary private `BREACHLAB_HOME`. Run the production command, create a s
 ## Change discipline
 
 Add numbered, append-only SQL files under `backend/breachlab/migrations`. Test upgrades and fresh initialization. Keep heavy parsing outside write transactions, use parameterized SQL and include audit entries in the same transaction as the mutation. Add new views under `frontend/src` and keep route names stable. Document changes and remaining limitations in the roadmap and changelog.
+
+## URL and attachment inspection
+
+POST `/api/inspect/url` with a URL field or `/api/inspect/file` with bytes and a percent-encoded X-Filename. Optional reports use POST `/api/inspect/reputation` with kind, value and explicit consent. Configure credentials in the process environment only. Provider tests substitute an HTTP client.
