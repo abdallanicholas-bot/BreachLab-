@@ -71,7 +71,7 @@ def preferences(request: Request, options: Preferences):
 
 
 @router.post("/cases", status_code=201)
-def create_case(request: Request, case: Case):
+def create_case(request: Request, case: Case, analysis_id: str | None = None):
     case_id = uuid4().hex
     with database(request.app.state.database) as db:
         db.execute(
@@ -80,6 +80,12 @@ def create_case(request: Request, case: Case):
             {**case.model_dump(), "id": case_id, "time": now()},
         )
         audit(db, "Investigation created", case_id)
+        if analysis_id is not None:
+            row = db.execute("SELECT evidence_id FROM analyses WHERE id=?", (analysis_id,)).fetchone()
+            if not row:
+                raise HTTPException(404, "Analysis not found. No case created.")
+            db.execute("INSERT INTO case_evidence VALUES (?, ?, ?)", (case_id, row[0], now()))
+            audit(db, "Email linked to case", case_id)
     return {"id": case_id}
 
 

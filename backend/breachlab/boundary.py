@@ -65,7 +65,13 @@ class LocalBoundary:
                 if not message.get("more_body"):
                     break
 
+            delivered = False
+
             async def buffered():
+                nonlocal delivered
+                if delivered:
+                    return await receive()
+                delivered = True
                 return {"type": "http.request", "body": bytes(body), "more_body": False}
 
             return await self.app(scope, buffered, respond)

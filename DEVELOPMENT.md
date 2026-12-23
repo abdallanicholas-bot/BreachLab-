@@ -36,6 +36,17 @@ In PowerShell, set `$env:BREACHLAB_BROWSER="1"` before running `python -m unitte
 
 Use the current loopback origin and a bearer launch key. GET `/api/workspace` returns case and analysis summaries, preferences, activity and storage metadata. POST `/api/cases` accepts a name and classification plus optional status, description and notes. GET `/api/cases/{id}` returns details. PUT uses the same fields as creation plus the last read revision. PUT `/api/preferences` replaces the display settings. Unknown write fields are rejected. Inspect the models in `workspace.py` for allowed values.
 
+## Email API
+
+- POST `/api/analyses?source=file` takes the unmodified body, `Content-Type: message/rfc822` and a percent-encoded `X-Filename` ending in `.eml`. For pasted UTF-8 text use `source=paste` and omit the filename. Both return a new analysis ID.
+- GET `/api/analyses/{id}` returns structured results, hashes, import metadata and related cases. The client exports this representation locally. It includes sensitive content.
+- PUT `/api/analyses/{id}/cases/{case_id}` links existing records. POST `/api/cases?analysis_id={id}` creates and links atomically.
+- The service rejects oversized input with 413, unsupported media types with 415 and invalid or unsupported messages with 422. Saturation returns 429. Failed processing leaves no evidence or case links.
+
+## Manual launch checks
+
+Use a temporary private `BREACHLAB_HOME`. Run the production command, create a synthetic case, stop the server and restart. The old tab must require the new key on reload and the new launch URL must reopen the saved case list. In dev mode, analyze the training message and link it to the case. Confirm that both writes succeed through the Vite proxy. Keep `changeOrigin` disabled so the API can compare Origin with Host.
+
 ## Change discipline
 
 Add numbered, append-only SQL files under `backend/breachlab/migrations`. Test upgrades and fresh initialization. Keep heavy parsing outside write transactions, use parameterized SQL and include audit entries in the same transaction as the mutation. Add new views under `frontend/src` and keep route names stable. Document changes and remaining limitations in the roadmap and changelog.

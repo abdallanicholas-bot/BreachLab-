@@ -1,0 +1,115 @@
+import hashlib
+import json
+import subprocess
+import sys
+import threading
+from pathlib import Path
+from typing import Literal
+from urllib.parse import unquote
+from uuid import uuid4
+
+from fastapi import APIRouter, Header, HTTPException, Request
+from starlette.concurrency import run_in_threadpool
+
+from ..storage import audit, database, now
+from .parser import CONTROL
+
+router = APIRouter(prefix="/api/analyses")
+slots = threading.BoundedSemaphore(2)
+VERSION = "email-1"
+
+
+def parse_in_worker(raw: bytes) -> dict:
+    if not slots.acquire(blocking=False):
+        raise HTTPException(429, "Two analyses are already running. Try again shortly.")
+    try:
+        process = subprocess.run(
+            [sys.executable, "-m", "breachlab.mail.worker"],
+            cwd=Path(__file__).resolve().parents[2], input=raw,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            check=True, timeout=5, shell=False,
+        )
+        result = json.loads(process.stdout)
+    except (subprocess.SubprocessError, ValueError):
+        raise HTTPException(422, "This message could not be parsed within the processing limits.") from None
+    finally:
+        slots.release()
+    if "error" in result:
+        raise HTTPException(422, result["error"])
+    return result
+
+
+def analyze(path: Path, raw: bytes, name: str, source: str) -> dict:
+    digest = hashlib.sha256(raw).hexdigest()
+    report = parse_in_worker(raw)
+    key, evidence_id = uuid4().hex, uuid4().hex
+    timestamp = now()
+    with database(path) as db:
+        db.execute(
+            """INSERT INTO evidence(id, name, source, raw, size, sha256, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (evidence_id, name, source, raw, len(raw), digest, timestamp),
+        )
+        stored = db.execute("SELECT raw FROM evidence WHERE id = ?", (evidence_id,)).fetchone()[0]
+        if hashlib.sha256(stored).hexdigest() != digest:
+            raise HTTPException(500, "Integrity check failed. Import cancelled.")
+        db.execute(
+            """INSERT INTO analyses(id, evidence_id, kind, version, title, assessment, result, created_at)
+               VALUES (?, ?, 'email', ?, ?, ?, ?, ?)""",
+            (key, evidence_id, VERSION, report["subject"], report["assessment"],
+             json.dumps(report), timestamp),
+        )
+        audit(db, "Email analyzed", key)
+    return {"id": key}
+
+
+@router.post("", status_code=201)
+async def submit(request: Request, source: Literal["file", "paste"], x_filename: str = Header("")):
+    data_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    if data_type != "message/rfc822":
+        raise HTTPException(415, "Expected a raw email message.")
+    name = "Pasted message" if source == "paste" else unquote(x_filename)
+    if not name or len(name) > 255 or CONTROL.search(name) or any(c in name for c in "/\\\r\n:"):
+        raise HTTPException(422, "Use a short file name without directory or control characters.")
+    if source == "file" and not name.lower().endswith(".eml"):
+        raise HTTPException(422, "Select an .eml file.")
+    raw = await request.body()
+    return await run_in_threadpool(analyze, request.app.state.database, raw, name, source)
+
+
+@router.get("/{key}")
+def analysis(request: Request, key: str):
+    with database(request.app.state.database) as db:
+        row = db.execute(
+            """SELECT a.id, a.evidence_id, a.created_at, a.version, a.result,
+               e.name, e.source, e.size, e.sha256
+               FROM analyses AS a JOIN evidence AS e ON a.evidence_id = e.id WHERE a.id = ?""",
+            (key,),
+        ).fetchone()
+        if not row:
+            raise HTTPException(404, "Analysis not found.")
+        cases = db.execute(
+            """SELECT i.id, i.name FROM investigations AS i JOIN case_evidence AS c ON i.id = c.case_id
+               WHERE c.evidence_id = ? ORDER BY c.linked_at DESC""", (row["evidence_id"],),
+        ).fetchall()
+    item = dict(row)
+    item["result"] = json.loads(item["result"])
+    item["cases"] = list(map(dict, cases))
+    return item
+
+
+@router.put("/{key}/cases/{case_id}")
+def link(request: Request, key: str, case_id: str):
+    with database(request.app.state.database) as db:
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("SELECT evidence_id FROM analyses WHERE id = ?", (key,)).fetchone()
+        if not row or not db.execute("SELECT 1 FROM investigations WHERE id = ?", (case_id,)).fetchone():
+            raise HTTPException(404, "Analysis or investigation not found.")
+        stamp = now()
+        linked = db.execute(
+            "INSERT OR IGNORE INTO case_evidence VALUES (?, ?, ?)", (case_id, row[0], stamp),
+        )
+        if linked.rowcount:
+            db.execute("UPDATE investigations SET updated_at=? WHERE id=?", (stamp, case_id))
+            audit(db, "Email linked to case", case_id)
+    return {"id": case_id}

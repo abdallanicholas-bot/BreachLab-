@@ -9,6 +9,8 @@ import type { Workspace } from './records.ts'
 import { CaseEditor, CaseIndex } from './Cases.tsx'
 import { Dashboard } from './Dashboard.tsx'
 import { Settings } from './Settings.tsx'
+import { Inbox } from './mail/Inbox.tsx'
+import { Review } from './mail/Review.tsx'
 import { pages, parseRoute } from './routes.ts'
 import { Brand, Notice, Planned, Shell } from './ui.tsx'
 
@@ -107,6 +109,7 @@ function App() {
     switch (page) {
       case 'dashboard': return <Dashboard {...props} />
       case 'investigations': return id ? <CaseEditor key={id} id={id} {...props} /> : <CaseIndex {...props} />
+      case 'phishing': return id ? <Review key={id} {...props} id={id} /> : <Inbox {...props} />
       case 'settings': return <Settings {...props} />
       default: return <Planned page={page} />
     }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { EmailTable } from './mail/EmailTable.tsx'
 import { ArrowLeft, FolderOpen, Plus, Save } from 'lucide-react'
 import { request, json } from './api.ts'
 import { Heading, Notice } from './ui.tsx'
@@ -59,6 +60,12 @@ export function CaseEditor({ id, workspace, onSave }: ViewProps & { id: string }
     <a className="back" href="#/investigations"><ArrowLeft size={15} /> Investigations</a>
     <Heading title={data?.name ?? 'New investigation'}
       description={data ? 'Opened ' + formatTime(data.created_at, workspace.preferences) : 'Start a local case. You can add more details as you investigate.'} />
+    {data && <section className="panel">
+      <div className="panel-head"><h2>Linked email evidence · {data.analyses.length}</h2>
+        <a href="#/phishing">Open phishing analysis →</a>
+      </div>
+      {data.analyses.length > 0 && <EmailTable items={data.analyses} prefs={workspace.preferences} />}
+    </section>}
     <form className="panel editor" onSubmit={event => {
       event.preventDefault()
       const values = Object.fromEntries(new FormData(event.currentTarget))

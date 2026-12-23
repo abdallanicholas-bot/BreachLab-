@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, CheckCheck, Database, FolderOpen, FolderPlus, MailSearch, Settings2 } from 'lucide-react'
+import { Activity, ArrowRight, CheckCheck, Database, FolderOpen, MailSearch, Settings2 } from 'lucide-react'
 import { CaseTable, NewCase } from './Cases.tsx'
 import { Heading } from './ui.tsx'
 import { formatTime, type ViewProps, type Workspace } from './records.ts'
@@ -28,9 +28,9 @@ function StackArt() {
       <use href="#layer" y="-2" fill="url(#sheet)" stroke="#9cfbe0" />
     </g>
     <g transform="translate(176 96) matrix(1 -.5 1 .5 0 0)" stroke="#acffe3" strokeWidth="2.5" strokeLinejoin="round">
-      <path d="M-5-9h31l7 8h34v48H-5Z" fill="#175156"/>
-      <path d="M-5 47 4 10h72l-9 37Z" fill="#74e9c4" />
-      <path d="M15 20h21m-23 7h32" stroke="#185955"/>
+      <rect x="-7" y="-5" width="74" height="53" rx="5" fill="#1e7972" />
+      <path d="m-5 45 25-24m45 24L40 21" />
+      <path d="m-5-3 35 31L65-3Z" fill="#74e9c4" />
     </g>
     <path d="M228 13v33m0 105v40M130 107v33m195-33v33" stroke="#89f9db" strokeDasharray="2 4" />
   </svg>
@@ -81,10 +81,10 @@ export function Dashboard({ workspace }: ViewProps) {
     <section className="panel feature">
       <StackArt />
       <div>
-        <span className="label">Case management</span>
-        <h2>Keep your investigation in one place</h2>
-        <p>Record what happened, track decisions and organize notes by incident.</p>
-        <a className="btn" href="#/investigations"><FolderPlus size={16} />Open investigations</a>
+        <span className="label">Phishing analysis</span>
+        <h2>Investigate a suspicious email</h2>
+        <p>Inspect headers, links and attachment hashes locally. Upload an .eml file or try the training message.</p>
+        <a className="btn" href="#/phishing"><MailSearch size={16} />Analyze email</a>
       </div>
     </section>
     <div className={preferences.show_activity ? 'split' : ''}>

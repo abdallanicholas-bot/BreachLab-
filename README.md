@@ -1,12 +1,19 @@
 # BreachLab
 
-A local-first cybersecurity workspace for investigating suspicious messages, organizing incident evidence and practicing defense in synthetic labs.
+BreachLab is a local-first workspace for investigating suspicious email. Inspect a message, keep its original bytes and SHA-256 digest, and link the findings to an incident without sending content to a third party.
 
-**Milestones 0–1** deliver a local workspace with a live dashboard, searchable investigations and persistent preferences. Create a case, record what you observed, change its status and reopen it after a restart. Unfinished tools are labeled in the interface. There is no live attack engine, VM host or external reputation service.
+**Milestones 0–2 are implemented.** The cyber range, forensic timeline and combined case reports are planned. The current build is intended for a single analyst using a trusted local computer.
+
+| Available now | What you can do |
+| --- | --- |
+| Dashboard | See counts, review recent cases and follow activity back to a record. A new workspace starts empty. |
+| Phishing Analysis | Upload an `.eml` file or paste raw text. Review decoded headers, reported SPF, DKIM and DMARC, body text, defanged web links, attachment metadata and SHA-256 hashes. Export a JSON analysis. |
+| Investigations | Start a case from an email or link it to an existing case. Record notes, change status, filter and search. Reopen associated analyses without re-importing. |
+| Settings | Choose local or UTC time, table density and whether to show recent activity. |
 
 ## Run locally
 
-Use Python 3.12, Node.js 24 and npm. Run these commands from the repository root after cloning. The virtual environment only needs to be created once.
+Use Git, Python 3.12, Node.js 24 and npm. The following commands clone the project and build the interface. If you already have the repository open, start at the virtual environment step.
 
 ```sh
 git clone https://github.com/abdallanicholas-bot/BreachLab-.git
@@ -24,12 +31,27 @@ On Windows PowerShell, use `.\.venv\Scripts\Activate.ps1` in place of `source .v
 
 Open the **private local link** printed in the terminal. Keep it private because it contains the current launch key. If prompted to unlock, paste only the characters after `#key=`. A restart creates a new key. Press Ctrl+C to stop. To resume later, activate the environment and run `python -m breachlab` from `backend/`.
 
+## Try a training message
+
+1. Choose **Analyze email** on the dashboard, then **Load training email**. This fills the editor with a synthetic message using reserved addresses.
+2. Select **Analyze email** to save it. Compare the From and Reply-To domains. Check the reported SPF failure, the two web references and the attachment hash.
+3. Enter a case name and choose **Create and link**. Add notes, save and reopen the case from the dashboard. The linked email opens the original analysis.
+4. Use **Export JSON** on the email review page for a portable copy. The export contains sensitive message text and metadata. Protect it like the source email.
+
+## What the analysis means
+
+- **Review** highlights observations worth checking. **Elevated** identifies a filename associated with potentially active content. **No flags** only means the implemented rules did not match. These results cannot certify a message as safe.
+- Authentication results are claims present in supplied headers. BreachLab performs no independent signature, DNS, TLS, redirect or reputation checks. Compare claims to trusted gateway logs.
+- Use original files for byte-preserving imports. Pasting converts text to UTF-8 with browser line endings. Each submission creates a new local evidence record. Linking the same item to a case again is idempotent.
+- Messages are limited to 2 MiB and 80 MIME parts. Nested messages and multipart attachments are rejected. The body preview and link search cover up to 128 KiB of decoded text. The interface reports extraction limits.
+- HTML is reduced to text. The app does not open links, fetch remote images, run attachments or unpack archives. The parser uses a time-limited subprocess under the current OS user. It has no dedicated VM or OS sandbox. Use synthetic or authorized data on an appropriately isolated machine.
+
 ## Local data and scope
 
 - The server listens on `127.0.0.1:8000`. Choose another local port with `--port 8010`.
 - The default database is `~/.breachlab/workspace.sqlite3`. Set `BREACHLAB_HOME` to a private directory outside the checkout to isolate a workspace. Stop the server before backing up the directory.
 - Use a trusted, single-user computer with protected storage. SQLite data is **unencrypted**. Locking clears this tab's key. Restart the server to invalidate all keys.
-- After installing and building, runtime processing is local. Do not expose this development build to a network.
+- After installing and building, runtime processing is local. Do not expose this development build to a network. There is no in-app deletion, retention policy or full chain-of-custody workflow yet.
 
 ## Project guides
 

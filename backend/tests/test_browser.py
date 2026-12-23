@@ -1,3 +1,5 @@
+import hashlib
+import json
 import os
 import unittest
 
@@ -66,3 +68,48 @@ class BrowserTest(LocalServer):
         self.assertEqual(page.get_by_label("Timestamp display").input_value(), "UTC")
         page.get_by_role("link", name="Dashboard", exact=True).click()
         page.get_by_role("table").get_by_text("Mailbox inquiry").wait_for()
+
+    def test_message_to_case(self):
+        page = self.page
+        page.get_by_role("link", name="Analyze email").click()
+        page.get_by_text("Load training email").click()
+        page.get_by_role("button", name="Analyze email").click()
+        page.get_by_text("Reported authentication", exact=True).wait_for()
+        page.set_viewport_size({"width": 375, "height": 760})
+        page.get_by_role("button", name="Headers").click()
+        page.get_by_role("searchbox").fill("received")
+        page.get_by_text("from relay.example.test by gateway.example.invalid").wait_for()
+        page.get_by_role("button", name="URLs").click()
+        page.get_by_text("hxxp://192[.]0[.]2[.]10/lesson").wait_for()
+        page.get_by_role("button", name="Attachments").click()
+        page.get_by_text("lesson.txt", exact=True).wait_for()
+        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 375)
+        with page.expect_download() as download:
+            page.get_by_role("button", name="Export JSON").click()
+        report = json.loads(download.value.path().read_bytes())
+        self.assertEqual(report["result"]["authentication"]["spf"], ["fail"])
+        self.assertNotIn("raw", report)
+        page.get_by_label("Investigation name").fill("Training case")
+        page.get_by_role("button", name="Create and link").click()
+        page.get_by_role("heading", name="Training case").wait_for()
+        page.reload()
+        page.get_by_role("link", name="[Training] Review an unusual message").click()
+        page.get_by_role("link", name="Training case").wait_for()
+
+    def test_inert_eml_upload(self):
+        page = self.page
+        raw = (b"From: demo@example.test\r\nSubject: HTML message\r\nContent-Type: text/html\r\n\r\n"
+               b'<a href="https://example.invalid/view">Review</a><img src="https://example.invalid/pixel">'
+               b'<script>window.executed = true</script>')
+        page.get_by_role("link", name="Analyze email").click()
+        page.locator("input[type=file]").set_input_files({
+            "name": "message.eml", "mimeType": "message/rfc822", "buffer": raw,
+        })
+        page.get_by_role("button", name="Analyze email").click()
+        page.get_by_text(hashlib.sha256(raw).hexdigest(), exact=True).wait_for()
+        page.get_by_role("button", name="Body").click()
+        self.assertEqual(page.locator("pre").inner_text(), "Review")
+        self.assertFalse(page.evaluate("window.executed"))
+        page.get_by_role("button", name="URLs").click()
+        self.assertEqual(page.locator(".detail a, .detail img, .detail script").count(), 0)
+        page.get_by_text("hxxps://example[.]invalid/pixel").wait_for()

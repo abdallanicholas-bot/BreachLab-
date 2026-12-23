@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-23 · Milestone 2
+
+- Added local file and paste ingestion, a user-loaded training fixture, a bounded MIME worker and transactional preservation of original bytes with SHA-256 readback.
+- Added message, authentication, header, URL and attachment views, explainable triage rules, searchable history and JSON analysis export.
+- Linked email evidence to new or existing cases without copying the source. Added tests for malformed messages, timeouts, international text, inert HTML, hashes, links and report downloads.
+- Fixed the Vite proxy to preserve the incoming local Host on writes. Verified a fresh install, production restart, key rotation, development writes and Chromium workflows.
+- Limits include local unencrypted storage, partial MIME coverage, header-only authentication interpretation and no independent malware or reputation service.
+
 ## 2026-12-23 · Milestone 1
 
 - Added dashboard counts from SQLite, recent activity, reusable tables, notifications, case creation, editing, search and status filters.
