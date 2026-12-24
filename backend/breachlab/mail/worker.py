@@ -10,13 +10,17 @@ from .parser import InvalidMessage, parse_message
 
 def restrict():
     roots = [Path(x).resolve() for x in (sys.base_prefix, sys.prefix, Path(__file__).parents[1])]
+    # Frozen imports reopen the program's embedded Python archive on demand.
+    # Allow that exact file for reading, never the surrounding install directory.
+    bundle = Path(sys.executable).resolve() if getattr(sys, "frozen", False) else None
 
     def policy(event, args):
         if event.startswith(("socket.", "subprocess.", "os.exec", "os.spawn", "os.system", "os.fork")):
             raise PermissionError("Worker operation denied")
         if event == "open" and not isinstance(args[0], int):
             path = Path(os.fsdecode(args[0])).resolve()
-            if args[2] & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC) or not any(path.is_relative_to(r) for r in roots):
+            allowed = path == bundle or any(path.is_relative_to(r) for r in roots)
+            if not allowed or args[2] & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND):
                 raise PermissionError("Worker file access denied")
 
     sys.addaudithook(policy)

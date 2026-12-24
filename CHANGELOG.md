@@ -2,7 +2,7 @@
 
 ## 0.3.0 · 9 · Release verification · 2026-12-24
 
-Prepared native archives with SHA-256 sidecars and automated extraction tests. Added schema-10 preservation and failed-backup checks, verified a real 0.2.0 upgrade, and separated the backup and vault passphrase steps during recovery.
+Prepared native archives with SHA-256 sidecars and automated extraction tests. Fixed on-demand module loading for packaged forensic parsers. Added worker and browser regression checks for native log imports. Added schema-10 preservation and failed-backup checks, verified a real 0.2.0 upgrade, and separated the backup and vault passphrase steps during recovery.
 
 ## 0.3.0 · 8 · Guided investigation · 2026-12-24
 

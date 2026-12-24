@@ -15,6 +15,19 @@ import unittest
 
 @unittest.skipUnless(os.getenv("BREACHLAB_BROWSER"),"Enable Chromium for launcher tests")
 class DesktopTest(unittest.TestCase):
+    def test_forensics_worker(self):
+        bundle = os.getenv("BREACHLAB_BINARY")
+        cmd = [bundle, "--parse-worker"] if bundle else [sys.executable, "-m", "breachlab.mail.worker"]
+        raw = b"2026-01-01T00:00:00Z Process pid=182"
+        for args in (["validate", "log"], ["log", "2026"]):
+            run = subprocess.run([*cmd, *args], input=raw, capture_output=True, timeout=10, check=True)
+            result = json.loads(run.stdout)
+            self.assertNotIn("error", result)
+            if args[0] == "validate":
+                self.assertTrue(result["valid"])
+            else:
+                self.assertIn("pid=182", run.stdout.decode())
+
     def test_setup_restart_shutdown(self):
         from playwright.sync_api import sync_playwright
         home=tempfile.TemporaryDirectory()
@@ -89,6 +102,16 @@ class DesktopTest(unittest.TestCase):
                                 page.locator(".evidence summary").first.click()
                                 page.get_by_role("button", name="Verify SHA-256").click()
                                 page.locator("summary").get_by_text("Verified").wait_for()
+                                page.get_by_label("Source file").set_input_files({
+                                    "name": "example.log", "mimeType": "text/plain",
+                                    "buffer": b"2026-01-01T00:00:00Z Process pid=182",
+                                })
+                                page.get_by_label("Acquired from").fill("Training fixture")
+                                page.get_by_role("button", name="Import evidence").click()
+                                page.locator("summary").filter(has_text="example.log").wait_for()
+                                page.get_by_role("button", name="Timeline", exact=True).click()
+                                page.get_by_role("button", name="Build timeline").click()
+                                page.get_by_text("Process pid=182", exact=True).wait_for()
                         page.once("dialog",lambda d:d.accept())
                         page.get_by_role("button",name="Stop BreachLab").click()
                         self.assertEqual(proc.wait(15),0)
