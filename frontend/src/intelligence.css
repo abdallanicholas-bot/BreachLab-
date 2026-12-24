@@ -1,0 +1,10 @@
+.intel-layout { display:grid; grid-template-columns:minmax(245px, .72fr) minmax(0, 1.28fr); gap:18px; align-items:start }
+.intel-layout > *, .intelligence-results { min-width:0; overflow-wrap:anywhere }
+.intel-layout .empty { display:grid; gap:12px; min-height:230px; align-content:center }
+.assessment-card { display:grid; gap:14px; min-width:0; overflow-wrap:anywhere }
+.intel-facts { display:grid; margin:0; font-size:13px }
+.intel-facts > div { display:grid; grid-template-columns: minmax(80px, 32%) minmax(0,1fr); border-top:1px solid var(--border); gap:8px; padding:10px 0 }
+.intel-facts dd { margin:0; overflow-wrap:anywhere }
+.intel-facts dt { color:var(--muted); text-transform:capitalize }
+.intel-layout .btn { white-space:normal }
+@media(max-width:830px) { .intel-layout { grid-template-columns:minmax(0,1fr) } }

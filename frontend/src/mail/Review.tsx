@@ -23,7 +23,7 @@ interface Report {
     subject: string; sender: string; to: string; cc: string; reply_to: string; date: string
     body: string; assessment: string; headers: [string, string][]
     authentication: Record<string, string[]>
-    findings: { title: string; detail: string; next_step: string; severity: string }[]
+    findings: { title: string; detail: string; next_step: string; severity: string; level:string; confidence:string; timestamp:string; source:string }[]
     limitations: string[]
     urls: { display: string; host: string; flags: string[] }[]
     attachments: Artifact[]
@@ -86,6 +86,7 @@ function Findings({ report }: { report: Report['result'] }) {
     {report.limitations.length > 0 && <Notice>{report.limitations.join(' ')}</Notice>}
     {report.findings.map((f, i) => <div className="finding" key={i}>
       <h3><ShieldAlert size={16} /> {f.title} <Verdict value={f.severity} /></h3>
+      <p>{f.level} severity · {f.confidence} confidence · {f.source} · {f.timestamp}</p>
       <p>{f.detail}</p><p><b>Next step</b> {f.next_step}</p>
     </div>)}
     <h3>Reported authentication</h3>

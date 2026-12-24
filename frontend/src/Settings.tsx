@@ -33,7 +33,7 @@ export function Settings({ workspace, onSave }: ViewProps) {
     </form>
     <section className="panel editor">
       <h2><Database size={17} /> Local storage</h2>
-      <p>VirusTotal · {workspace.reputation ? 'Configured. Each lookup requires confirmation.' : 'Disabled. No external lookups.'}</p>
+      <p>Reputation providers · {Object.keys(workspace.providers).join(', ') || 'Disabled'}. Each lookup requires confirmation.</p>
       <p>{workspace.storage} · Schema {workspace.schema} · {workspace.name} · {workspace.role}</p>
       <p>{workspace.protected ? 'Originals encrypted with age.' : 'Originals stored without encryption.'} Case notes, metadata and derived records require protected disk storage. A restart rotates the launch key. Named keys remain valid until revoked.</p>
     </section>

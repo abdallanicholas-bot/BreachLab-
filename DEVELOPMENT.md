@@ -92,3 +92,7 @@ At d0fb40b the production UI built and the full suite passed, including 4 Node t
 ## Evidence protection and recovery
 
 Run test_protection with test_release, test_evidence, test_accounts and test_mail. Test a protected import, wrong password, refusal to replace an existing database, encrypted restore, removal confirmation and restricted key. Use pip-audit for pinned Python packages and npm audit on the frontend. Audit results are point-in-time checks.
+
+## Threat Intelligence
+
+Test intel, inspection, mail and the local browser workflow. Provider tests mock the network layer including rate limits, malformed data, cache use and consent. API references are [VirusTotal](https://docs.virustotal.com/reference/url-info) and [AbuseIPDB](https://docs.abuseipdb.com/api/v2).

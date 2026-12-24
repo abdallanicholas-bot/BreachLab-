@@ -237,3 +237,11 @@ class BrowserTest(LocalServer):
         p.locator(".chronology button").first.click()
         p.locator(".graph-point").first.click()
         p.get_by_role("heading", name="Event 2", exact=True).wait_for()
+
+    def test_intelligence(self):
+        p=self.page
+        p.get_by_role("link",name="Threat Intelligence").click()
+        p.get_by_label("Domain to inspect").fill("examp1e.test")
+        p.get_by_label("Expected domain").fill("example.test")
+        p.get_by_text("Analyze locally").click()
+        p.get_by_role("heading",name="Possible lookalike").wait_for()

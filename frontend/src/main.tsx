@@ -11,6 +11,7 @@ import { Reports } from './Reports.tsx'
 import { Range } from './range/Range.tsx'
 import { Forensics } from './Forensics.tsx'
 import { Dashboard } from './Dashboard.tsx'
+import { Intelligence } from './Intelligence.tsx'
 import { Settings } from './Settings.tsx'
 import { Inbox } from './mail/Inbox.tsx'
 import { Review } from './mail/Review.tsx'
@@ -119,6 +120,7 @@ function App() {
       case 'phishing': return id ? <Review key={id} {...props} id={id} /> : <Inbox {...props} />
       case 'forensics': return <Forensics id={id} {...props} />
       case 'range': return <Range key={id} id={id} {...props} />
+      case 'intelligence': return <Intelligence id={id} key={id} {...props} />
       case 'settings': return <Settings {...props} />
       case 'reports': return <Reports {...props} id={id} />
     }

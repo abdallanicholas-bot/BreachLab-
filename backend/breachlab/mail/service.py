@@ -114,6 +114,9 @@ def analysis(request: Request, key: str):
     item = dict(row)
     item["result"] = json.loads(item["result"])
     item["cases"] = list(map(dict, cases))
+    for finding in item["result"]["findings"]:
+        finding.update(source="Message and local rules", timestamp=item["created_at"], confidence="Medium",
+                       evidence=finding["detail"], level="High" if finding["severity"] == "Elevated" else "Medium")
     indicators = request.app.state.indicators
     item["watchlist"] = [v for v in [item["sha256"],
         *(f["sha256"] for f in item["result"]["attachments"]),

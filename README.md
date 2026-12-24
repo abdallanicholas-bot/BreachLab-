@@ -99,7 +99,7 @@ Extract a new release into its own folder and start it with the same workspace l
 
 ## URL and attachment inspection
 
-In Phishing Analysis expand **Inspect a URL or file separately**. Checks stay local and transient. Matching a signature does not prove a file is safe. Set `BREACHLAB_VT_KEY` in the server environment only if licensed for your use. Confirming a lookup sends the selected ASCII domain or SHA-256, API key and network metadata to VirusTotal over HTTPS. No full URLs or file contents are submitted. Read [provider restrictions](https://docs.virustotal.com/reference/public-vs-premium-api) first. Public keys have noncommercial restrictions.
+In Phishing Analysis expand **Inspect a URL or file separately**. Checks stay local and transient. Matching a signature does not prove a file is safe. Set `BREACHLAB_VT_KEY` in the server environment only if licensed for your use. Confirming a lookup sends the selected ASCII domain or SHA-256, API key and network metadata to VirusTotal over HTTPS. That control submits no file contents or complete URLs. The separate Threat Intelligence URL action can share an entire address with explicit confirmation. Read [provider restrictions](https://docs.virustotal.com/reference/public-vs-premium-api) first. Public keys have noncommercial restrictions.
 
 ## Evidence and custody
 
@@ -142,3 +142,9 @@ From an activated environment in `backend`, stop the server and run `python -m b
 Use `python -m breachlab --protect` to encrypt original evidence and subsequent imports. Keep the passphrase. This operation takes an encrypted backup of existing workspaces first. In Forensics, the launch operator can export a verified original as an age file and archive or restore originals. Removing an archived original requires its full ID and affects all cases. It retains the digest, custody history, derived data and backups. This does not securely erase a disk.
 
 Protect the full workspace with OS permissions and disk encryption. The database, analysis text and automatic pre-upgrade copies under `before-upgrade` can contain sensitive plaintext.
+
+## Threat Intelligence
+
+Open **Threat Intelligence**. Choose a type, enter a value and choose **Analyze locally**. Supply an expected domain for a limited lookalike check. Redirects are analyst-supplied or provider history. BreachLab never visits submitted sites. A public PEM yields dates, issuer, names and a fingerprint without chain verification. IP geography describes a network approximately.
+
+Optional server environment variables are `BREACHLAB_VT_KEY` and `BREACHLAB_ABUSEIPDB_KEY`. Keep them in a trusted OS secret manager and supply them to the running process only. Check provider terms before use. Each lookup asks for confirmation. VirusTotal URL reports disclose the entire URL including its query in reversible encoding. Prefer checking just the domain. Lookups save the value and response summary locally. Cache entries last six hours. Offline, cached and live findings are labeled separately. No report means unknown.

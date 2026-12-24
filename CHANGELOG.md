@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 · 2 · Threat Intelligence · 2026-12-24
+
+Added local domain, IP, URL, digest and public PEM review, attributed findings, opt-in VirusTotal and AbuseIPDB adapters and cached reports.
+
 ## 0.3.0 · 1 · Evidence protection and recovery · 2026-12-24
 
 Added age-protected originals, operator-controlled archival, encrypted exports, recovery snapshots and worker restrictions.

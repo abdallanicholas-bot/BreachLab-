@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
-  AlertCircle, ChevronRight, FileChartColumn, Fingerprint, FolderOpen, LayoutDashboard,
+  AlertCircle, Radar, ChevronRight, FileChartColumn, Fingerprint, FolderOpen, LayoutDashboard,
   LockKeyhole, MailWarning, Menu, Network, Settings2, X, type LucideIcon,
 } from 'lucide-react'
 import { pages, type Page } from './routes.ts'
 
 export const icons: Record<Page, LucideIcon> = {
   dashboard: LayoutDashboard,
+  intelligence: Radar,
   range: Network,
   forensics: Fingerprint,
   phishing: MailWarning,
@@ -60,7 +61,7 @@ export function Shell({ page, lock, children }: { page: Page; lock: () => void; 
         <span className="label">Workspace</span>
         {link('dashboard')}{link('investigations')}{link('reports')}
         <span className="label">Tools</span>
-        {link('phishing')}{link('forensics')}{link('range')}
+        {link('intelligence')}{link('phishing')}{link('forensics')}{link('range')}
         <div className="bottom">{link('settings')}
           <button onClick={lock}><LockKeyhole size={17} />Lock workspace</button>
         </div>

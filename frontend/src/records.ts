@@ -34,6 +34,7 @@ export interface Workspace {
   name: string
   operator?: boolean
   protected?: boolean
+  providers: Record<string,string[]>
   reputation: boolean
   storage: string
   schema: number

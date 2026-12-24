@@ -1,5 +1,6 @@
 export const pages = {
   dashboard: 'Dashboard',
+  intelligence: 'Threat Intelligence',
   range: 'Cyber Range',
   forensics: 'Forensics',
   phishing: 'Phishing Analysis',
