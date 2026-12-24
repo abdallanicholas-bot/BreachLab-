@@ -66,7 +66,7 @@ def handoff(request: Request, run: str, target: str):
         key = preserve(db, target, row["scenario"] + ".json", "simulation", origin,
                        json.dumps(events).encode(), lab)
         insert_events(db, key, [normalize(e, 2026) for e in events])
-        mail = training_mail(db, target, lab, origin, row["started_at"]) if row["scenario"] == "Containment" else None
+        mail = training_mail(db, target, lab, origin, row["started_at"]) if row["scenario"] in ("Containment","Phishing incident") else None
         db.execute("INSERT INTO run_links VALUES(?,?,?,?)", (run, target, key, mail))
         audit(db, "Exercise linked", target)
     return {"case_id": target, "evidence_id": key, "mail_id": mail}

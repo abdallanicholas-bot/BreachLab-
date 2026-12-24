@@ -20,6 +20,7 @@ class Device(Input):
     address: str
     segment: str = Field(min_length=1, max_length=40)
     services: list[Literal["Web", "Files", "Mail", "Identity"]] = Field(max_length=4)
+    blocked: list[Literal["Web","Files","Mail","Identity"]] = Field(default_factory=list,max_length=4)
     isolated: bool
     hardened: bool
     policy: Literal["Allow", "Block crossing", "Block all"]

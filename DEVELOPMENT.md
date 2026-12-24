@@ -108,3 +108,7 @@ Test REG exports, closed SQLite copies, malformed evidence, process IDs, account
 ## Investigation playbooks and case links
 
 Exercise test_workflows, standalone URL and file review, test_playbook and the report handoff. A validation failure while creating a case from an indicator must roll back the entire action.
+
+## Scenario versions
+
+Run test_scenarios, test_exercises, test_labs and browser replay tests. Check that the same version yields the same event stream after a topology edit and that control changes affect a new run. The synthetic engine tests block sockets and subprocess creation.

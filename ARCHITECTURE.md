@@ -120,3 +120,7 @@ Schema 014 adds structured event fields. Original times stay separate from infer
 ## Investigation playbooks and case links
 
 Schema 015 adds direct indicator links and a case membership view combining analyst links with evidence observations. Reports identify analyst context, recent provider summaries and exact shared values separately. Confidence refers to a possible relationship. Common values, simulations and reused filenames can be misleading. Case and report previews include the first 100 leads, each with up to ten associated cases. Saved playbook progress uses revision checks.
+
+## Scenario versions
+
+Migration 016 stores declarative goals and topology snapshots. Modeled DNS is a deterministic label mapping. Firewall policy and named service exclusions determine simulated paths. No ports are opened and no commands are accepted. Exercise history lists the latest 50 runs and the latest 50 saved versions per lab. VM lifecycle, resource enforcement, snapshot rollbacks and real isolated network execution remain outside the model.

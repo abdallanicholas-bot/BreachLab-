@@ -3,7 +3,7 @@ export const services = ['Web', 'Files', 'Mail', 'Identity']
 export type Kind = typeof devices[number]
 export interface Device {
   id: string; kind: Kind; name: string; address: string; segment: string; services: string[]
-  os: string; isolated: boolean; hardened: boolean; policy: string; x: number; y: number
+  blocked?: string[]; os: string; isolated: boolean; hardened: boolean; policy: string; x: number; y: number
 }
 export interface Edge { a: string; b: string }
 export interface Topology { nodes: Device[]; edges: Edge[] }

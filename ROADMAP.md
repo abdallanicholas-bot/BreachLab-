@@ -10,7 +10,7 @@
 | 3 | Implemented | Shared indicator inventory and provenance |
 | 4 | Implemented | Artifact views, process trees and graph |
 | 5 | Implemented | Case integration, playbooks and reports |
-| 6 | Pending | Synthetic network policy and scenario editor |
+| 6 | Implemented | Synthetic network policy and scenario editor |
 | 7 | Pending | Native launcher and installation |
 | 8 | Pending | Guided onboarding and accessibility |
 | 9 | Pending | Verification, packaging and release |

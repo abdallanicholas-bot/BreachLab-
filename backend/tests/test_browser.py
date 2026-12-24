@@ -282,3 +282,15 @@ class BrowserTest(LocalServer):
         p.locator(".case-leads").get_by_text("Triage recorded").wait_for()
         p.get_by_text("Case report →").click()
         p.locator("article").get_by_text("Triage recorded").wait_for()
+
+    def test_scenario_versions(self):
+        p=self.page
+        p.get_by_role("link",name="Cyber Range").click()
+        p.get_by_role("button",name="Save lab").click()
+        p.get_by_role("combobox",name="Exercise",exact=True).select_option("Custom")
+        p.get_by_role("combobox",name="Workstation",exact=True).select_option(index=1)
+        p.get_by_role("combobox",name="Server",exact=True).select_option(index=1)
+        p.get_by_label("Additional synthetic observations").fill("Reviewed sample")
+        p.get_by_text("Save scenario version").click()
+        p.get_by_text("Replay saved network").click()
+        p.locator(".entry").get_by_text("Reviewed sample",exact=False).wait_for()

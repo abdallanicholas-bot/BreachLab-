@@ -65,6 +65,12 @@ function Editor({ id, initial, onSave, workspace }: ViewProps & { id: string; in
             <option>Windows</option><option>Linux</option><option>Appliance</option></select></label>
           {node.kind === 'Firewall' && <label>Firewall policy<select value={node.policy} onChange={e => update({ ...node, policy: e.target.value })}>
             <option>Allow</option><option>Block crossing</option><option>Block all</option></select></label>}
+          {node.kind === 'Firewall' && <>
+            <span className="label">Deny services</span>
+            <div className="service-grid">{services.map(s=><label key={s} className="check">
+              <input type="checkbox" checked={node.blocked?.includes(s)??false} onChange={e=>update({...node,
+                blocked:e.target.checked?[...(node.blocked??[]),s]:(node.blocked??[]).filter(v=>v!==s)})}/>Block {s}</label>)}</div>
+          </>}
           <span className="label">Services</span>
           <div className="service-grid">{services.map(s => <label className="check" key={s}>
             <input type="checkbox" checked={node.services.includes(s)} onChange={e => update({ ...node,

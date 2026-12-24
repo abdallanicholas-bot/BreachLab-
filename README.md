@@ -162,3 +162,7 @@ Use Windows Registry Editor 5 or REGEDIT4 text exports in UTF-8 or BOM-marked UT
 ## Investigation playbooks and case links
 
 Choose **Link to a case** below a local assessment or saved indicator. Check the analyst context for sensitive information before saving. The case view shows related investigations and playbooks for phishing, attachments, workstation compromise, suspicious logins and malware indicators. Choose a procedure, record findings and save progress before switching. Procedures share the case's Forensics and report pages.
+
+## Scenario versions
+
+Save the lab and select **Custom** to specify the lesson, participants, goal, hint, review notes and service requirements. **Save scenario version** stores the initial network. **Load for editing** uses those rules on the current lab. **Replay saved network** uses the saved topology and original scenario time. Run history records the replay time separately. Web incident, Suspicious sign-ins and Phishing incident are additional synthetic lessons.

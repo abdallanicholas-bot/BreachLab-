@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 · 6 · Scenario versions · 2026-12-24
+
+Added per-service firewall decisions, synthetic DNS and TCP observations, three incident lessons, a versioned scenario editor and deterministic replay.
+
 ## 0.3.0 · 5 · Investigation playbooks and case links · 2026-12-24
 
 Linked intelligence reviews to new or existing cases and reports. Added cross-case leads, email matches and five reusable procedures.
