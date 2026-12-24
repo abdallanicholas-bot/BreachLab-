@@ -50,7 +50,7 @@ function download(report: Report) {
 function LinkCase({ report, workspace, onSave }: ViewProps & { report: Report }) {
   const { run, saving, notice } = useSave()
   const remaining = workspace.cases.filter(item => !report.cases.some(link => link.id === item.id))
-  const [choice, setChoice] = useState(remaining[0]?.id ?? 'new')
+  const [choice, setChoice] = useState(workspace.guide === 'active' ? 'new' : remaining[0]?.id ?? 'new')
   const [name, setName] = useState('')
   async function link() {
     const selected = choice === 'new'

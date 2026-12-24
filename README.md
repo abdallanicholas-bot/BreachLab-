@@ -182,3 +182,9 @@ Save the lab and select **Custom** to specify the lesson, participants, goal, hi
 Use **Settings → Make an encrypted backup** before changing versions. The optional update check requests only the public version file from GitHub. It does not install anything. Extract each release separately. Your workspace lives outside the application. Keep the old folder until the new installation opens a case and verifies its original.
 
 The browser launcher remembers the folder, analyst display name and optional provider switch. Local account keys remain separate from this launch identity. Open the app with `--setup` to review these settings or restore to an empty folder. Use `--no-browser` to print a one-use link if browser opening fails. Existing protected workspaces ask for the original evidence passphrase on restart. Manage accounts from source as below or use the bundled executable with `--manage --accounts` and the desired BREACHLAB_HOME.
+
+## Guided investigation
+
+Choose **Start guided case** on a new dashboard, or **Settings → Restart guided case** at any time. Skip or exit whenever you want. The guide loads synthetic text into an editor. Analyzing it and saving a lab creates persistent records. Use a separate training workspace to keep exercises apart from real cases. Follow the prompts to check a digest, compare containment runs and save your report.
+
+Press Tab to reach **Skip to content**. On the network canvas, use Tab to focus a device, Enter or Space to select it and the arrow keys to move it. Activating a focused connection removes that link.

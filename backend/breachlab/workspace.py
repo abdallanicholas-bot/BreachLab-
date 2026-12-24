@@ -56,12 +56,19 @@ def workspace(request: Request):
         ).fetchall()
         labs = db.execute("SELECT id, name, revision, updated_at FROM labs ORDER BY updated_at DESC").fetchall()
         count = db.execute("SELECT count(*) FROM evidence").fetchone()[0]
+        guide = db.execute("SELECT state FROM guide_preferences WHERE name=?", (request.state.name,)).fetchone()
+        totals = db.execute(
+            "SELECT COUNT(*), SUM(severity IN ('High','Critical')) FROM indicators"
+        ).fetchone()
+        indexed = db.execute("SELECT COUNT(*) FROM events").fetchone()[0]
     if request.state.role == "reviewer":
         return {"role": "reviewer", "name": request.state.name, "cases": list(map(dict, cases)),
                 "preferences": prefs, "activity": [], "labs": [], "analyses": [], "evidence_count": 0,
                 "reputation": False, "storage": "SQLite", "schema": schema}
     return {
         "role": "analyst", "name": request.state.name, "operator": request.state.operator, "providers": providers.configured() if request.app.state.external else {},
+        "guide": guide[0] if guide else ("existing" if cases or labs or count else "new"),
+        "totals": {"indicators": totals[0], "high": totals[1] or 0, "events": indexed},
         "desktop": request.app.state.desktop and request.state.operator, "protected": protected,
         "reputation": request.app.state.external and bool(os.environ.get("BREACHLAB_VT_KEY")), "schema": schema, "storage": "SQLite", "preferences": prefs, "evidence_count": count,
         "labs": list(map(dict, labs)), "cases": list(map(dict, cases)), "analyses": list(map(dict, analyses)),
@@ -128,3 +135,18 @@ def update_case(request: Request, case_id: str, case: CaseUpdate):
             raise HTTPException(409, "This case changed elsewhere. Copy your notes and reload before saving.")
         audit(db, "Investigation updated", case_id)
     return {"id": case_id}
+
+
+class Guide(Input):
+    state: Literal["active", "skipped", "finished"]
+
+
+@router.put("/guide")
+def set_guide(request: Request, options: Guide):
+    with database(request.app.state.database) as db:
+        db.execute(
+            """INSERT INTO guide_preferences(name,state) VALUES (?,?)
+               ON CONFLICT(name) DO UPDATE SET state=excluded.state""",
+            (request.state.name, options.state),
+        )
+    return options

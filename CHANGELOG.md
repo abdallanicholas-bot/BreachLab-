@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 · 8 · Guided investigation · 2026-12-24
+
+Added an optional guided training case, per-analyst guide preferences, inventory and timeline counts, a keyboard skip link and keyboard movement in the range. Fixed stale records after navigation while retaining expanded custody details during a refresh.
+
 ## 0.3.0 · 7 · Standalone launcher · 2026-12-24
 
 Added a PyInstaller folder build, browser setup and shutdown, a single-use launch exchange, privacy settings, manual version check and native build jobs.

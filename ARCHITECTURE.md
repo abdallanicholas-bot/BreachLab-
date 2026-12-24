@@ -130,3 +130,7 @@ Migration 016 stores declarative goals and topology snapshots. Modeled DNS is a 
 The launcher binds an available loopback port before opening the default browser. A short-lived, single-use fragment is exchanged for the server credential. Setup, backup, version checking and stop routes require the launch credential. The first-run analyst name is the audit identity for the trusted operator. The browser keeps the key in session storage. Named grants cannot use desktop controls. Uvicorn drains work on shutdown. Web setup avoids a WebView or privileged system installer. Closing a browser tab alone does not terminate the server. The browser and local OS remain trusted.
 
 The bundled worker enters through a dedicated argument before server imports. Frozen assets and migrations are loaded from the bundle. New installations remember preferences in ~/.breachlab-launch.json, or launch.json in the configured BREACHLAB_HOME. There are no keys in this file. Separate packaged builds are required for each platform.
+
+## Guided investigation
+
+Migration 017 stores the guide choice by analyst display name. It is a convenience preference, never an access control. The guide follows the active route, reuses the real case, message, evidence and simulation screens and creates no automatic records. Finishing is self-directed. Dashboard counts include all inventory entries and indexed events, including training records.

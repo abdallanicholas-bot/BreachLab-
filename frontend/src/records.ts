@@ -32,6 +32,8 @@ export interface Analysis {
 export interface Workspace {
   role: string
   name: string
+  guide: 'new' | 'existing' | 'skipped' | 'finished' | 'active'
+  totals: { indicators: number; high: number; events: number }
   desktop?: boolean
   operator?: boolean
   protected?: boolean

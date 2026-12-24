@@ -1,5 +1,6 @@
 import { Activity, ArrowRight, CheckCheck, Database, FolderOpen, MailSearch, Settings2 } from 'lucide-react'
 import { CaseTable, NewCase } from './Cases.tsx'
+import { GuideAction } from './Guide.tsx'
 import { Heading } from './ui.tsx'
 import { formatTime, type ViewProps, type Workspace } from './records.ts'
 import './workspace.css'
@@ -61,7 +62,9 @@ function RecentActivity({ workspace }: { workspace: Workspace }) {
   </section>
 }
 
-export function Dashboard({ workspace }: ViewProps) {
+export function Dashboard({ workspace, onSave }: ViewProps) {
+  const welcome = workspace.guide === 'new'
+  const { totals } = workspace
   const { cases, preferences, analyses } = workspace
   const closed = cases.filter(row => row.status === 'Closed').length
   const metrics = [
@@ -82,12 +85,27 @@ export function Dashboard({ workspace }: ViewProps) {
     <section className="panel feature">
       <StackArt />
       <div>
+        {welcome ? <>
+          <span className="label">Welcome to BreachLab</span>
+          <h2>Follow one message through a case</h2>
+          <p>Inspect a training email in Phishing Analysis, verify it in Forensics and practice containment in the simulated Cyber Range. Bring your findings together in a report.</p>
+          <div className="guide-actions">
+            <GuideAction onSave={onSave} action="active">Start guided case</GuideAction>
+            <GuideAction onSave={onSave} action="skipped">Skip guide</GuideAction>
+          </div>
+        </> : <>
         <span className="label">Phishing analysis</span>
         <h2>Investigate a suspicious email</h2>
         <p>Inspect headers, links and attachment hashes locally. Upload an .eml file or try the training message.</p>
+        </>}
         <a className="btn" href="#/phishing"><MailSearch size={16} />Analyze email</a>
       </div>
     </section>
+    {(totals.indicators > 0 || totals.events > 0) && <div className="case-bar">
+      <span className="label">Across cases</span>
+      <a href="#/intelligence">{totals.indicators.toLocaleString()} indicators · {totals.high.toLocaleString()} high or critical →</a>
+      <a href="#/forensics">{totals.events.toLocaleString()} timeline events →</a>
+    </div>}
     {workspace.labs.length > 0 && <div className="case-bar"><span className="label">Saved labs · {workspace.labs.length}</span>
       {workspace.labs.slice(0, 3).map(lab => <a key={lab.id} href={'#/range/' + lab.id}>{lab.name} →</a>)}</div>}
     <div className={preferences.show_activity ? 'split' : ''}>

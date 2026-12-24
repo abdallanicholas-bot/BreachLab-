@@ -54,7 +54,7 @@ function Editor({ id, initial, onSave, workspace }: ViewProps & { id: string; in
             <span className="label">{nodes.length} nodes · {edges.length} links</span>
           </div>
           <Canvas graph={lab.topology} selected={selected} change={update} choose={select} unlink={unlink}/>
-          <p>Drag to move. Select a device to edit its settings, or select a line to disconnect it. Save changes before leaving.</p>
+          <p>Drag or use arrow keys to move. Press Enter or Space to select. Select a device to edit its settings, or select a line to disconnect it. Save changes before leaving.</p>
         </div>
         {node ? <div className="config">
           <h3>{node.kind}</h3>

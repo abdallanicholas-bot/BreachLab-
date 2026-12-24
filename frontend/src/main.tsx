@@ -10,6 +10,7 @@ import { CaseEditor, CaseIndex } from './Cases.tsx'
 import { Reports } from './Reports.tsx'
 import { Range } from './range/Range.tsx'
 import { Forensics } from './Forensics.tsx'
+import { Guide } from './Guide.tsx'
 import { Dashboard } from './Dashboard.tsx'
 import { Intelligence } from './Intelligence.tsx'
 import { Settings } from './Settings.tsx'
@@ -127,7 +128,7 @@ function App() {
     switch (page) {
       case 'dashboard': return <Dashboard {...props} />
       case 'investigations': return id ? <CaseEditor key={id} id={id} {...props} /> : <CaseIndex {...props} />
-      case 'phishing': return id ? <Review key={id} {...props} id={id} /> : <Inbox {...props} />
+      case 'phishing': return id === 'training' ? <Inbox lesson key="training" {...props} /> : id ? <Review key={id} {...props} id={id} /> : <Inbox {...props} />
       case 'forensics': return <Forensics key={id} id={id} {...props} />
       case 'range': return <Range key={id} id={id} {...props} />
       case 'intelligence': return <Intelligence id={id} key={id} {...props} />
@@ -139,6 +140,7 @@ function App() {
     {toast && <div className="toast" role="status">{toast}
       <button aria-label="Dismiss notification" onClick={() => setToast('')}><X size={16}/></button>
     </div>}
+    <Guide {...props} page={page} id={id} />
     <div className={workspace.preferences.density.toLowerCase()}>{view()}</div>
   </Shell>
 }

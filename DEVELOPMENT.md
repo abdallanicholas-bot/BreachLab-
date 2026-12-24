@@ -116,3 +116,7 @@ Run test_scenarios, test_exercises, test_labs and browser replay tests. Check th
 ## Standalone launcher
 
 For a native build, install backend/requirements-build.txt in a fresh Python 3.12 environment, run npm ci and npm run build in frontend, then run `python package.py` at the root. The dist folder contains a native archive. Set BREACHLAB_BINARY to the absolute executable path to run test_desktop against the packaged program. A GitHub workflow builds on Windows, Linux and macOS and stores native artifacts after tests pass. Hosted runners cannot verify behavior on a user's Windows 10 or 11 desktop. See [PyInstaller operating modes](https://pyinstaller.org/en/stable/operating-mode.html).
+
+## Guided investigation
+
+Run test_guide and the guided-case Chromium test with the browser suite. Verify skipping and restarting, no automatic import, verified bytes, keyboard repositioning, isolation and a saved report. Also check the dashboard, email, evidence and range at widths of 375, 768 and 1280 pixels. Automated tests cover keyboard actions and horizontal overflow. They do not establish screen-reader compatibility.

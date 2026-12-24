@@ -24,7 +24,7 @@ export function Canvas({ graph, selected, change, choose, unlink }: {
       const a = graph.nodes.find(n => n.id === edge.a)!
       const b = graph.nodes.find(n => n.id === edge.b)!
       return <g className="wire" key={i} role="button" tabIndex={0} aria-label={'Disconnect ' + a.name + ' and ' + b.name}
-        onKeyDown={e => { if (e.key === 'Enter') unlink(i) }} onClick={() => unlink(i)}>
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unlink(i) } }} onClick={() => unlink(i)}>
         <title>Click to disconnect {a.name} and {b.name}</title>
         <path d={'M' + a.x + ',' + a.y + 'L' + b.x + ',' + b.y} stroke={a.isolated || b.isolated ? '#c7866a' : '#51bead'} />
         <path d={'M' + a.x + ',' + a.y + 'L' + b.x + ',' + b.y} stroke="transparent" className="hit"/>
@@ -33,7 +33,14 @@ export function Canvas({ graph, selected, change, choose, unlink }: {
     {graph.nodes.map(n => {
       const Icon = icons[n.kind]
       return <g role="button" tabIndex={0} aria-label={n.name} className="device" key={n.id}
-        transform={'translate(' + n.x + ' ' + n.y + ')'} onKeyDown={e => { if (e.key === 'Enter') choose(n.id) }}
+        transform={'translate(' + n.x + ' ' + n.y + ')'} onKeyDown={e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(n.id); return }
+          const dx = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft')
+          const dy = Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp')
+          if (!dx && !dy) return
+          e.preventDefault()
+          change({ ...n, x: Math.max(78, Math.min(922, n.x + dx * 10)), y: Math.max(50, Math.min(450, n.y + dy * 10)) })
+        }}
         onPointerDown={e => {
           e.currentTarget.setPointerCapture(e.pointerId)
           drag.current = { node: n, x: e.clientX, y: e.clientY }

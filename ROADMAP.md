@@ -12,7 +12,7 @@
 | 5 | Implemented | Case integration, playbooks and reports |
 | 6 | Implemented | Synthetic network policy and scenario editor |
 | 7 | Implemented | Native launcher and installation |
-| 8 | Pending | Guided onboarding and accessibility |
+| 8 | Implemented | Guided onboarding and accessibility |
 | 9 | Pending | Verification, packaging and release |
 
 ## 0.2.0

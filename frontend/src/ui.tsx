@@ -54,6 +54,11 @@ export function Shell({ page, lock, children,stop }: { stop?:ReactNode; page: Pa
     </a>
   }
   return <div className={'shell' + (showNav ? ' expanded' : '')}>
+    <a className="skip-nav" href="#content" onClick={event => {
+      event.preventDefault()
+      setShowNav(false)
+      document.getElementById('content')?.focus()
+    }}>Skip to content</a>
     {showNav && <button className="shade" aria-label="Close navigation" onClick={() => setShowNav(false)} />}
     <aside>
       <a href="#/dashboard" className="wordmark" onClick={() => setShowNav(false)}><Brand /></a>
@@ -75,7 +80,7 @@ export function Shell({ page, lock, children,stop }: { stop?:ReactNode; page: Pa
         <span>{pages[page]}</span>
         <span className="local"><i />Local workspace</span>
       </header>
-      <main>{children}</main>
+      <main id="content" tabIndex={-1}>{children}</main>
     </div>
   </div>
 }

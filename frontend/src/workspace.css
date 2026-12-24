@@ -95,3 +95,14 @@ tbody tr:hover { background: #19212e; }
   .panel-head h2 { font-size: 15px; }
   .tools select { width: 100%; }
 }
+
+.lesson-banner { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding: 18px 22px; background: #10292e; border-color: #275052; margin-bottom: 20px; }
+.lesson-banner > div { flex: 1 1 300px; }
+.lesson-banner h2 { font-size: 16px; color: #91f4db; }
+.lesson-banner p { font-size: 13px; color: #c5d7e4; margin-top: 5px; max-width: 78ch; }
+.lesson-banner a { display: inline-block; margin-top: 6px; font-size: 13px; }
+.feature div.guide-actions { display: inline-flex; gap: 10px; flex-wrap: wrap; width: auto; margin: 0 10px 10px 0; }
+.feature .btn.primary { background: var(--accent); color: #09212a; }
+.device:focus-visible rect, .wire:focus-visible path:first-of-type { stroke: #ffcd62; stroke-width: 4px; }
+.skip-nav { position: fixed; top: -100px; left: 10px; padding: 12px; background: #10292e; z-index: 100; }
+.skip-nav:focus { top: 10px; }

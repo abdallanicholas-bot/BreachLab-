@@ -34,10 +34,10 @@ const training = [
 ].join('\n')
 const limit = 2 * 1024 * 1024
 
-export function Inbox({ workspace, onSave }: ViewProps) {
-  const [mode, setMode] = useState<'file' | 'paste'>('file')
+export function Inbox({ workspace, onSave, lesson }: ViewProps & { lesson?: boolean }) {
+  const [mode, setMode] = useState<'file' | 'paste'>(lesson ? 'paste' : 'file')
   const [file, setFile] = useState<File>()
-  const [text, setText] = useState('')
+  const [text, setText] = useState(lesson ? training : '')
   const [problem, setProblem] = useState('')
   const [dragging, setDragging] = useState(false)
   const [search, setSearch] = useState('')
@@ -112,7 +112,7 @@ export function Inbox({ workspace, onSave }: ViewProps) {
       {tooLarge && <Notice error>The message exceeds 2 MiB. Choose a smaller message.</Notice>}
       {notice}
       <div className="submit">
-        <p><LockKeyhole size={15} /> Messages and results are saved in local, unencrypted SQLite.</p>
+        <p><LockKeyhole size={15} /> {workspace.protected ? 'Originals are encrypted. Results remain readable in local SQLite.' : 'Messages and results are saved in local, unencrypted SQLite.'}</p>
         <button className="btn primary" disabled={saving || !bytes || tooLarge} onClick={() => void run(analyze)}>
           {saving ? 'Analyzing…' : 'Analyze email'}<ArrowRight size={16} />
         </button>

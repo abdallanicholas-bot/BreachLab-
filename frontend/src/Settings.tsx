@@ -5,6 +5,7 @@ import { Heading } from './ui.tsx'
 import { useSave } from './shared.tsx'
 import type { ViewProps } from './records.ts'
 
+import { GuideAction } from './Guide.tsx'
 import { Backup } from './Setup.tsx'
 
 export function Settings({ workspace, onSave }: ViewProps) {
@@ -13,6 +14,10 @@ export function Settings({ workspace, onSave }: ViewProps) {
   const { run, saving, notice } = useSave()
   return <>
     <Heading title="Settings" description="These preferences apply to this local workspace." />
+    <section className="lesson-banner panel">
+      <div><h2>Guided investigation</h2><p>Practice with a synthetic message, a case and a simulated network.</p></div>
+      <GuideAction action="active" onSave={onSave}>Restart guided case</GuideAction>
+    </section>
     <form className="editor panel" onSubmit={e => {
       e.preventDefault()
       const fields = new FormData(e.currentTarget)

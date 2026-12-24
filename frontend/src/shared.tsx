@@ -4,18 +4,18 @@ import { request } from './api.ts'
 import { Notice } from './ui.tsx'
 
 export function useRecord<T>(path: string | null) {
-  const [data, setData] = useState<T>()
-  const [error, setError] = useState('')
+  const [record, setRecord] = useState<{ path: string; data?: T; error: string }>()
   useEffect(() => {
     if (!path) return
-    setError('')
     let current = true
     const controller = new AbortController()
-    request<T>(path, { signal: controller.signal }).then(value => { if (current) setData(value) })
-      .catch(e => { if (current) setError(e.message) })
+    request<T>(path, { signal: controller.signal }).then(value => { if (current) setRecord({ path, data: value, error: '' }) })
+      .catch(e => { if (current) setRecord({ path, error: e.message }) })
     return () => { current = false; controller.abort() }
   }, [path])
-  return { data, error }
+  // Preserve expanded evidence and unsaved notes while refreshing the same resource.
+  const resource = (value: string) => value.replace(/[?&]v=\d+$/, '')
+  return record && path && resource(record.path) === resource(path) ? record : { data: undefined, error: '' }
 }
 
 export function DataTable<T extends { id: string }>({ columns, items, link, empty, label }: {
