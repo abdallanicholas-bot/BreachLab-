@@ -118,7 +118,7 @@ export function Inbox({ workspace, onSave }: ViewProps) {
         </button>
       </div>
     </section>
-    <Inspect enabled={workspace.reputation} />
+    <Inspect enabled={workspace.reputation} workspace={workspace} onSave={onSave}/>
     {workspace.analyses.length > 0 && <section className="panel">
       <div className="panel-head"><h2>Saved analyses</h2>
         <SearchInput placeholder="Search by subject, assessment or ID" value={search} onChange={setSearch} />

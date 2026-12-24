@@ -104,3 +104,7 @@ Run test_inventory, test_reports and test_browser.BrowserTest.test_inventory_rev
 ## Artifact views and graph
 
 Test REG exports, closed SQLite copies, malformed evidence, process IDs, account activity, EVTX, case isolation and graph-to-timeline navigation. Useful fields include path, old_path, action, process, pid, ppid, ip, sha256, referrer, url and eventid.
+
+## Investigation playbooks and case links
+
+Exercise test_workflows, standalone URL and file review, test_playbook and the report handoff. A validation failure while creating a case from an indicator must roll back the entire action.

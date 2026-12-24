@@ -1,3 +1,4 @@
+import { Attach } from './Workflow.tsx'
 import { Inventory, IndicatorView, SaveIndicator } from './Inventory.tsx'
 import { useState } from 'react'
 import { Search, ShieldCheck } from 'lucide-react'
@@ -79,7 +80,8 @@ function Workbench(props: ViewProps) {
       <p>No links opened or DNS requests made. Local results are temporary until saved.</p>{notice}
     </form>
     <div className="intelligence-results">{result ? <>
-      <section className="panel block"><Assessment result={result}/><SaveIndicator {...result}/></section>
+      <section className="panel block"><Assessment result={result}/><SaveIndicator {...result}/>
+        <Attach {...props} kind={result.kind} value={result.value} context={[result.source+' · '+result.timestamp,...Object.entries(result.facts).map(a=>a.join(' · ')),...result.findings.map(f=>f.title+' · '+f.severity+' · '+f.confidence+' confidence')].join('\n')}/></section>
       <Providers key={result.timestamp} {...props} result={result}/>
     </> : <div className="panel empty">
       <h2>Start with one indicator</h2><p>Compare a domain with an expected name, inspect a link without opening it, or check a certificate’s identity and validity dates.</p>

@@ -10,7 +10,10 @@ import './reports.css'
 const titles = { findings: 'Confirmed observations', hypotheses: 'Analyst hypotheses', uncertainty: 'Uncertainties',
   conclusion: 'Conclusion', next_steps: 'Recommended next steps' }
 type Sections = Record<keyof typeof titles, string>
+import { Leads, type Workflow } from './Workflow.tsx'
+
 interface Report {
+  workflow: Workflow
   watchlist: string[]; case: CaseDetail; evidence: Evidence[]; sections: Partial<Sections>; revision: number; at: string
   observations: { id: string; title: string; assessment: string; rules: string[] }[]
   labs: { id: string; lab_id: string; revision: number; scenario: string; completed: boolean }[]
@@ -77,6 +80,7 @@ function Draft({ report, onSave, readOnly }: { readOnly: boolean; report: Report
       <h2>Email triage · {report.observations.length}</h2>
       {report.observations.map(o => <p key={o.id}>{o.title} · {o.assessment} · {o.rules.join(', ')} · {o.id}</p>)}
       {report.watchlist.length > 0 && <Notice>Current offline watchlist matches · {report.watchlist.join(', ')}</Notice>}
+      <Leads data={report.workflow} report/>
       <h2>Indicators · {report.indicators.length}</h2>
       <p>Up to 1,000 host, file, hash or event values with source IDs. Shared values alone do not prove a connection.</p>
       {report.indicators_truncated && <Notice>Some indicators or source links were omitted. Review the full timeline before drawing conclusions.</Notice>}

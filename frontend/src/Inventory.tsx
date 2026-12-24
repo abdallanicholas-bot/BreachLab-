@@ -1,3 +1,4 @@
+import { Attach } from './Workflow.tsx'
 import { useState } from 'react'
 import { json, request } from './api.ts'
 import { useRecord, useSave } from './shared.tsx'
@@ -78,6 +79,8 @@ export function IndicatorView({ id,...props }:ViewProps & {id:string}) {
     <section className="panel block">
       <div className="actions"><span className="tag mint">{r.kind}</span><span>{r.severity} · {r.label || 'Unclassified'}</span></div>
       <h2 className="mono">{r.value}</h2><p>First seen {r.first_seen} · Last seen {r.last_seen} · {r.observations} observations</p>
+      <div className="actions">{r.cases.map(c=><a key={c.id} href={'#/investigations/'+c.id}>{c.name} →</a>)}</div>
+      <Attach {...props} kind={r.kind} value={r.value} context={r.label}/>
       {r.match && <Notice>Exact match on the local watchlist. Verify the source before drawing conclusions.</Notice>}
     </section>
     <div className="pair">

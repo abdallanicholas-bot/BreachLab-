@@ -5,6 +5,7 @@ import { formatTime, type ViewProps } from '../records.ts'
 import { SearchInput, useRecord, useSave } from '../shared.tsx'
 import { Heading, Notice } from '../ui.tsx'
 import { FileDetails, Reputation, type Artifact } from './Inspect.tsx'
+import type { Indicator } from '../Inventory.tsx'
 import { Verdict } from './EmailTable.tsx'
 
 interface Report {
@@ -140,6 +141,20 @@ function Details({ report, enabled }: { report: Report['result']; enabled: boole
   </section>
 }
 
+function Previous({ evidence, linked }:{evidence:string;linked:Report['cases']}) {
+  const { data, error }=useRecord<{rows:Indicator[];more:boolean}>('indicators?evidence='+evidence)
+  const rows=data?.rows.flatMap(i=>i.cases.filter(c=>!linked.some(t=>t.id===c.id)).map(c=>({i,c})))
+  if(error) return <Notice error>{error}</Notice>
+  if(!rows?.length) return null
+  return <section className="panel block"><h2>Related investigations</h2>
+    <p>Shared values from previous records. Low confidence until corroborated.</p>
+    {rows.slice(0,12).map(({i,c})=><div key={i.id+c.id} className="entry">
+      <a href={'#/investigations/'+c.id}>{c.name} →</a>
+      <p>{i.sources} · <a href={'#/intelligence/'+i.id}>{i.value}</a></p>
+    </div>)}
+  </section>
+}
+
 export function Review({ id, ...props }: ViewProps & { id: string }) {
   const { data, error } = useRecord<Report>('analyses/' + id)
   if (error) return <Notice error>{error}</Notice>
@@ -163,6 +178,7 @@ export function Review({ id, ...props }: ViewProps & { id: string }) {
       </div>
       <div>
         <LinkCase {...props} report={data} />
+        <Previous evidence={data.evidence_id} linked={data.cases}/>
         <section className="panel block">
           <h2>Source evidence</h2>
           {data.lab_id && <a href={'#/range/' + data.lab_id}>Simulated · Open lab →</a>}

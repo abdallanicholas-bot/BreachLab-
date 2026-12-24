@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 · 5 · Investigation playbooks and case links · 2026-12-24
+
+Linked intelligence reviews to new or existing cases and reports. Added cross-case leads, email matches and five reusable procedures.
+
 ## 0.3.0 · 4 · Artifact views and graph · 2026-12-24
 
 Added REG and browser SQLite support, process branches, file and account views, repeated sign-in failure leads and an interactive case graph.

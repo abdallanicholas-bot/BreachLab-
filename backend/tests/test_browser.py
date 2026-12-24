@@ -269,3 +269,16 @@ class BrowserTest(LocalServer):
         p.get_by_role("button",name="Explore Event").first.click()
         p.get_by_role("button",name="Open in timeline").click()
         p.get_by_text("Possible relationships").wait_for()
+
+    def test_playbook(self):
+        p=self.page
+        p.get_by_role("link",name="Threat Intelligence").click()
+        p.get_by_label("Domain to inspect").fill("example.test")
+        p.get_by_text("Analyze locally").click()
+        p.get_by_text("Link to a case").click()
+        p.get_by_text("Save case link").click()
+        p.get_by_label("Playbook findings").fill("Triage recorded")
+        p.get_by_text("Save progress").click()
+        p.locator(".case-leads").get_by_text("Triage recorded").wait_for()
+        p.get_by_text("Case report →").click()
+        p.locator("article").get_by_text("Triage recorded").wait_for()

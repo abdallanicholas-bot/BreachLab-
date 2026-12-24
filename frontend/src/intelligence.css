@@ -16,3 +16,9 @@
 .graph-point { cursor:pointer }
 .graph-point:hover rect,.graph-point:focus rect { stroke:var(--accent) }
 @media(max-width:700px){ .indicator-row { grid-template-columns:1fr; gap:6px } }
+
+.guide-steps { display:grid; gap:14px }
+.guide-steps .check { align-items:flex-start; line-height:1.5 }
+.case-leads { max-height:660px; overflow:auto; align-content:start }
+.pair > .panel.block { margin-top:18px }
+.block details .block { margin:10px 0; padding-inline:0 }

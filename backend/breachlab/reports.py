@@ -13,6 +13,7 @@ from .mail.parser import parse_message
 from .mail.service import VERSION
 from .storage import audit, database, now
 from .timeline import FIELDS, JOIN, insert_events
+from .workflows import leads
 from .watchlist import matches
 from .workspace import Input
 
@@ -118,7 +119,7 @@ def combined(db, case):
     timeline = list(map(dict, rows))
     labs = list(map(dict, db.execute("""SELECT r.id, r.lab_id, r.revision,r.scenario,r.completed,r.started_at
                     FROM runs r JOIN run_links l ON r.id=l.run_id WHERE l.case_id=?""", (case,))))
-    return {"case": item, "evidence": inventory, "observations": observations, "labs": labs,
+    return {"workflow":leads(db,case), "case": item, "evidence": inventory, "observations": observations, "labs": labs,
             "revision": report["revision"] if report else 0, "at": now(),
             "sections": json.loads(report["sections"]) if report else {},
             "timeline": timeline[:500], "truncated": len(timeline) > 500,

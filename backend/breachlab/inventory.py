@@ -78,9 +78,8 @@ def listing(request: Request, q:str=Query("",max_length=2048),kind:str="",severi
         rows = db.execute(BASE + where + " GROUP BY i.id ORDER BY last_seen DESC,i.id LIMIT 41 OFFSET ?",(*args,offset)).fetchall()
         result = []
         for item in rows[:40]:
-            cases = db.execute("""SELECT DISTINCT c.case_id AS id,i.name FROM sightings s
-                  JOIN case_evidence c ON c.evidence_id=s.evidence JOIN investigations i ON i.id=c.case_id
-                  WHERE s.indicator=? LIMIT 25""",(item["id"],))
+            cases = db.execute("""SELECT DISTINCT c.case_id AS id,i.name FROM indicator_cases c JOIN investigations i ON i.id=c.case_id
+                  WHERE c.indicator=? LIMIT 25""",(item["id"],))
             result.append({**present(request,item),"cases":list(map(dict,cases))})
     return {"rows":result,"more":len(rows)>40}
 
@@ -105,4 +104,4 @@ def detail(request: Request, key:int):
         history = rows("SELECT result FROM lookups WHERE kind=? AND value=? ORDER BY id DESC LIMIT 20",
                        (item["kind"],item["value"]))
         return {**present(request,item),"related":related,"history":[json.loads(r["result"]) for r in history],
-                "sightings":observations,"notes":rows("SELECT * FROM indicator_notes WHERE indicator=? ORDER BY rowid DESC")}
+                "sightings":observations,"cases":rows("SELECT i.id,i.name FROM indicator_cases c JOIN investigations i ON i.id=c.case_id WHERE c.indicator=?"),"notes":rows("SELECT * FROM indicator_notes WHERE indicator=? ORDER BY rowid DESC")}

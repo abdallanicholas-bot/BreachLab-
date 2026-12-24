@@ -116,3 +116,7 @@ Schema 013 associates normalized indicators with original evidence, optional eve
 ## Artifact views and graph
 
 Schema 014 adds structured event fields. Original times stay separate from inferred dates. Parsed actions use reported values, selected Windows event IDs or text heuristics. SQLite input is deserialized into worker memory with trusted schema disabled, query-only mode and predefined selects. Graph edges use the case membership join, event source ID and typed sightings. Graph search and process IDs can suggest associations. They cannot demonstrate execution or intent. Existing indexed records keep their prior derived fields.
+
+## Investigation playbooks and case links
+
+Schema 015 adds direct indicator links and a case membership view combining analyst links with evidence observations. Reports identify analyst context, recent provider summaries and exact shared values separately. Confidence refers to a possible relationship. Common values, simulations and reused filenames can be misleading. Case and report previews include the first 100 leads, each with up to ten associated cases. Saved playbook progress uses revision checks.

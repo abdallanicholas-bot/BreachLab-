@@ -49,6 +49,8 @@ export function CaseIndex({ workspace }: ViewProps) {
   </>
 }
 
+import { CaseWorkflow } from './Workflow.tsx'
+
 export function CaseEditor({ id, workspace, onSave }: ViewProps & { id: string }) {
   const isNew = id === 'new'
   const { data, error } = useRecord<CaseDetail>(isNew ? null : 'cases/' + id)
@@ -68,6 +70,7 @@ export function CaseEditor({ id, workspace, onSave }: ViewProps & { id: string }
       </div>
       {data.analyses.length > 0 && <EmailTable items={data.analyses} prefs={workspace.preferences} />}
     </section>}
+    {data && <CaseWorkflow id={id}/>}
     <form className="panel editor" onSubmit={event => {
       event.preventDefault()
       const values = Object.fromEntries(new FormData(event.currentTarget))

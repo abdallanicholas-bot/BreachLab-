@@ -158,3 +158,7 @@ In **Threat Intelligence → Indicator inventory**, search by value or classific
 In Forensics, import a supported file and **Build timeline**. Use Files, Accounts, Browser and Registry as filtered timeline views. The process tree spans the first 500 records with PIDs. In Graph, choose a node, follow its source, or open an event in the timeline. Three reported failures for the same account and host in ten minutes are a low-confidence review lead.
 
 Use Windows Registry Editor 5 or REGEDIT4 text exports in UTF-8 or BOM-marked UTF-16. Key paths and value text are displayed. No binary hive decoding, last-write recovery or UserAssist decoding is performed. Use a consistent, closed copy of Chromium History or Firefox places renamed with a .db or .sqlite extension. Only compatible visits, referrers and selected Chromium downloads are read. WAL sidecars are excluded. The 2 MiB upload limit still applies. Use documented JSON extracts for larger inputs.
+
+## Investigation playbooks and case links
+
+Choose **Link to a case** below a local assessment or saved indicator. Check the analyst context for sensitive information before saving. The case view shows related investigations and playbooks for phishing, attachments, workstation compromise, suspicious logins and malware indicators. Choose a procedure, record findings and save progress before switching. Procedures share the case's Forensics and report pages.

@@ -36,7 +36,10 @@ export function FileDetails({ item, enabled }: { item: Artifact; enabled: boolea
   </>
 }
 
-export function Inspect({ enabled }: { enabled: boolean }) {
+import { Attach } from '../Workflow.tsx'
+import type { ViewProps } from '../records.ts'
+
+export function Inspect({ enabled,...props }: ViewProps & { enabled: boolean }) {
   const { run, saving, notice } = useSave()
   const [result, setResult] = useState<Artifact | Link>()
   return <details className="panel standalone">
@@ -66,6 +69,8 @@ export function Inspect({ enabled }: { enabled: boolean }) {
       {'host' in result ? <><code>{result.display}</code><p>{result.host} · {result.flags.join(' · ') || 'No structural flags'}</p>
         {enabled && <Reputation key={result.host} value={result.host} />}</> :
         <><h3>{result.name}</h3><FileDetails key={result.sha256} item={result} enabled={enabled} /></>}
+      <Attach key={'host' in result?result.display:result.sha256} {...props} kind={'host' in result?'URL':'Hash'}
+        value={'host' in result?result.display:result.sha256} context={('host' in result?result.host:result.name)+' · '+(result.flags??[]).join(', ')}/>
     </div>}
   </details>
 }
