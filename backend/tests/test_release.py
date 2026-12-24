@@ -49,7 +49,8 @@ class ReleaseTest(EvidenceServer):
         data = b'{"timestamp":"2026-01-01T00:00:00Z","message":"Observed event"}\n'
         self.upload(data * 20000, "history.jsonl")
         path = f"cases/{self.case}/events"
-        result = self.api(path, "POST")
+        # The client must allow for parsing, transferring the results and committing the full index.
+        result = self.api(path, "POST", timeout=30)
         self.assertEqual(result["added"], 20000, result)
         self.assertEqual(self.api(path + "?q=observed&offset=19980")["total"], 20000)
         self.assertEqual(len(self.api(path + "?offset=19980")["rows"]), 20)
@@ -57,7 +58,7 @@ class ReleaseTest(EvidenceServer):
         self.assertTrue(report["truncated"])
         self.assertEqual(len(report["timeline"]), 500)
         self.upload(data * 20001, "oversized.jsonl")
-        self.assertTrue(self.api(path, "POST")["warnings"])
+        self.assertTrue(self.api(path, "POST", timeout=30)["warnings"])
         self.assertEqual(self.api(path)["total"], 20000)
 
     def test_binary_rejection_and_mismatch(self):

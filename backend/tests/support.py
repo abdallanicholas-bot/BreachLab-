@@ -37,8 +37,8 @@ class LocalServer(unittest.TestCase):
             time.sleep(0.01)
         self.fail("Server did not start")
 
-    def api(self, path="workspace", method="GET", data=None, status=200, **headers):
-        conn = HTTPConnection("127.0.0.1", self.port, timeout=5)
+    def api(self, path="workspace", method="GET", data=None, status=200, *, timeout=5, **headers):
+        conn = HTTPConnection("127.0.0.1", self.port, timeout=timeout)
         headers.setdefault("Authorization", "Bearer " + self.key)
         if isinstance(data, dict):
             data = json.dumps(data).encode()

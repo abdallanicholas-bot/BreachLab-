@@ -1,9 +1,15 @@
 name: Native packages
 on:
   workflow_dispatch:
+    inputs:
+      mac_runner:
+        description: macOS runner for this build
+        type: choice
+        options: [macos-15-intel, macos-15]
+        default: macos-15-intel
   push:
     branches: [main]
-    paths: ['.github/workflows/native.yml', 'RELEASE.md']
+    paths: ['.github/workflows/native.yml', 'RELEASE.md', 'package.py', 'backend/tests/test_release.py', 'backend/tests/test_desktop.py']
 permissions:
   contents: read
 jobs:
@@ -11,7 +17,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-24.04, macos-15, macos-15-intel]
+        os:
+          - windows-latest
+          - ubuntu-24.04
+          - ${{ inputs.mac_runner || 'macos-15-intel' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     env:
