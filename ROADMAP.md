@@ -11,7 +11,7 @@
 | 4 | Implemented | Artifact views, process trees and graph |
 | 5 | Implemented | Case integration, playbooks and reports |
 | 6 | Implemented | Synthetic network policy and scenario editor |
-| 7 | Pending | Native launcher and installation |
+| 7 | Implemented | Native launcher and installation |
 | 8 | Pending | Guided onboarding and accessibility |
 | 9 | Pending | Verification, packaging and release |
 

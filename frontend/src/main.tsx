@@ -18,10 +18,12 @@ import { Review } from './mail/Review.tsx'
 import { pages, parseRoute } from './routes.ts'
 import { Brand, Notice, Shell } from './ui.tsx'
 
+import { Setup, Stop, type SetupState } from './Setup.tsx'
 const initialKey = launchKey()
 
 function App() {
   const [route, setRoute] = useState(() => parseRoute(location.hash))
+  const [setup, prepare] = useState<SetupState>()
   const [workspace, setWorkspace] = useState<Workspace>()
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
@@ -31,6 +33,7 @@ function App() {
     setToast('')
     setKey('')
     setWorkspace(undefined)
+    prepare(undefined)
     setError('')
   }
 
@@ -60,8 +63,14 @@ function App() {
     setError('')
     setBusy(true)
     try {
-      const result = await request<Workspace>('workspace', {}, key)
+      if(key.startsWith('start:')) {
+        const ticket=await request<{key:string}>('start',{method:'POST'},key.slice(6))
+        key=ticket.key
+      }
+      const result = await request<Workspace|SetupState>('workspace', {}, key)
       setKey(key)
+      if('setup' in result) {prepare(result);return}
+      prepare(undefined)
       setWorkspace(result)
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) lock()
@@ -91,6 +100,7 @@ function App() {
 
   useEffect(() => { document.title = pages[route.page] + ' · BreachLab' }, [route.page])
 
+  if (setup) return <Setup state={setup} ready={()=>void unlock(launchKey())}/>
   if (!workspace) return <div className="gate">
     <form className="panel" onSubmit={event => {
       event.preventDefault()
@@ -125,7 +135,7 @@ function App() {
       case 'reports': return <Reports {...props} id={id} />
     }
   }
-  return <Shell page={page} lock={lock}>
+  return <Shell page={page} lock={lock} stop={workspace.desktop?<Stop/>:undefined}>
     {toast && <div className="toast" role="status">{toast}
       <button aria-label="Dismiss notification" onClick={() => setToast('')}><X size={16}/></button>
     </div>}

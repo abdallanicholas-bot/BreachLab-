@@ -102,3 +102,12 @@ main { margin: auto; padding: 34px var(--gutter) 58px; max-width: 1560px; }
   header { gap: 9px; height: 58px; }
   .heading { margin-bottom: 20px; }
 }
+
+.welcome { margin:auto; padding:clamp(18px,7vh,84px) 16px; max-width:620px; min-height:100vh }
+.welcome section.panel.block { padding:clamp(18px,4vw,36px); gap:20px }
+.welcome progress { width:100%;accent-color:var(--accent);height:6px }
+.welcome .brand { margin-right:auto }
+.welcome label,.backup label { min-width:0 }
+.backup form { display:grid;gap:12px;margin:14px 0 }
+.welcome .actions { flex-wrap:wrap }
+.bottom button.btn { white-space:normal }

@@ -112,3 +112,7 @@ Exercise test_workflows, standalone URL and file review, test_playbook and the r
 ## Scenario versions
 
 Run test_scenarios, test_exercises, test_labs and browser replay tests. Check that the same version yields the same event stream after a topology edit and that control changes affect a new run. The synthetic engine tests block sockets and subprocess creation.
+
+## Standalone launcher
+
+For a native build, install backend/requirements-build.txt in a fresh Python 3.12 environment, run npm ci and npm run build in frontend, then run `python package.py` at the root. The dist folder contains a native archive. Set BREACHLAB_BINARY to the absolute executable path to run test_desktop against the packaged program. A GitHub workflow builds on Windows, Linux and macOS and stores native artifacts after tests pass. Hosted runners cannot verify behavior on a user's Windows 10 or 11 desktop. See [PyInstaller operating modes](https://pyinstaller.org/en/stable/operating-mode.html).

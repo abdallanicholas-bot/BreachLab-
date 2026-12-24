@@ -61,8 +61,9 @@ def workspace(request: Request):
                 "preferences": prefs, "activity": [], "labs": [], "analyses": [], "evidence_count": 0,
                 "reputation": False, "storage": "SQLite", "schema": schema}
     return {
-        "role": "analyst", "name": request.state.name, "operator": request.state.operator, "providers": providers.configured(), "protected": protected,
-        "reputation": bool(os.environ.get("BREACHLAB_VT_KEY")), "schema": schema, "storage": "SQLite", "preferences": prefs, "evidence_count": count,
+        "role": "analyst", "name": request.state.name, "operator": request.state.operator, "providers": providers.configured() if request.app.state.external else {},
+        "desktop": request.app.state.desktop and request.state.operator, "protected": protected,
+        "reputation": request.app.state.external and bool(os.environ.get("BREACHLAB_VT_KEY")), "schema": schema, "storage": "SQLite", "preferences": prefs, "evidence_count": count,
         "labs": list(map(dict, labs)), "cases": list(map(dict, cases)), "analyses": list(map(dict, analyses)),
         "activity": list(map(dict, events)) if prefs["show_activity"] else [],
     }

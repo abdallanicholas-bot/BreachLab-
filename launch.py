@@ -44,13 +44,15 @@ def install(version):
 
 def main():
     parser = argparse.ArgumentParser(description="Build and start a local BreachLab workspace")
-    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--setup", action="store_true")
     parser.add_argument("--setup-only", action="store_true", help="Install and build without running the server")
     parser.add_argument("--rebuild", action="store_true")
     options = parser.parse_args()
     if sys.version_info < (3, 12):
         parser.error("Use Python 3.12 or newer.")
-    if not 1 <= options.port <= 65535:
+    if not 0 <= options.port <= 65535:
         parser.error("Port must be between 1 and 65535.")
     version = build_id()
     if (options.rebuild or not PYTHON.is_file() or not (UI / "dist/index.html").is_file()
@@ -58,7 +60,8 @@ def main():
         install(version)
     if not options.setup_only:
         os.chdir(API)
-        os.execv(PYTHON, [str(PYTHON), "-m", "breachlab", "--port", str(options.port)])
+        flags = [flag for flag,active in [("--no-browser",options.no_browser),("--setup",options.setup)] if active]
+        os.execv(PYTHON, [str(PYTHON), "-m", "breachlab.desktop", "--port", str(options.port), *flags])
 
 
 if __name__ == "__main__":

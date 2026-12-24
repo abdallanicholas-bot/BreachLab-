@@ -1,6 +1,6 @@
 # BreachLab
 
-**Version 0.2.0 · Local release**
+**Version 0.3.0 · Local-first browser application**
 
 BreachLab brings email analysis, digital forensics and defensive training into one workspace. Run a simulated incident, preserve the generated logs and email in a case, review the timeline and export a report. You can also import your own authorized evidence.
 
@@ -16,11 +16,21 @@ Use a trusted computer. The range models devices and policy decisions locally. I
 | Reports | Combine findings, evidence, lab history and timelines in JSON, plain text or a printable PDF. |
 | Settings | Choose local or UTC time, table density and whether to show recent activity. |
 
-## Quick start from the ZIP
+## Start the standalone app
+
+1. Get the matching native archive from a successful [Native packages build](https://github.com/abdallanicholas-bot/BreachLab-/actions/workflows/native.yml) or the provided release package. Extract any outer ZIP, then extract the application archive. Keep the entire folder together.
+2. Open **BreachLab.exe** on Windows or **BreachLab** on Linux or macOS. Python and Node.js are included or unnecessary in a bundled installation. The browser opens automatically. Use builds you trust. These are unsigned development builds.
+3. Choose **Start setup**, accept the default workspace or paste a private local folder, and enter your analyst name. Keep external lookups off for local training. If you encrypt originals, save your passphrase somewhere safe.
+4. Choose **Open workspace**, then **Launch BreachLab**. On later starts, the app returns to the saved workspace. A protected workspace still asks for its passphrase.
+5. Save changes and use **Stop BreachLab** in the sidebar before closing the tab. If you locked the tab, you can stop the server with Ctrl+C in the launcher window.
+
+For an upgrade, [back up first](#backup-and-recovery). See [launcher and recovery](#standalone-launcher) for options. Native builds require a compatible OS and architecture. A GitHub source ZIP needs the developer tools below.
+
+## Start from source
 
 Install **Python 3.12** with pip and venv, and **Node.js 24** with npm. Extract the entire ZIP into a writable folder. Open a terminal in the folder containing `launch.py`. Git is optional.
 
-**Windows PowerShell**
+**Windows** · Double-click **Start BreachLab.cmd** to check prerequisites and start setup, or use PowerShell.
 
 ```powershell
 py -3.12 launch.py
@@ -32,7 +42,7 @@ py -3.12 launch.py
 python3.12 launch.py
 ```
 
-The first run downloads dependencies, creates `.venv`, builds the interface and starts the server. Open the **private link** printed in the terminal. It contains a full-access launch key. Keep the terminal open while working. Stop the server with Ctrl+C. Run the same command to reopen your cases with a new link.
+The first run downloads dependencies, creates `.venv`, builds the interface and starts the server. The default browser opens automatically. Keep the launcher running while you work. Choose **Stop BreachLab** to exit. Run the same command to reopen your cases with a new link.
 
 - Add `--setup-only` to prepare the installation without starting it, `--rebuild` to reinstall dependencies and rebuild, or `--port 8010` if port 8000 is busy.
 - If Python is named `python` or `python3`, check its version with `--version` and substitute that command. If npm is missing after setup, reopen the terminal.
@@ -47,7 +57,7 @@ The first run downloads dependencies, creates `.venv`, builds the interface and 
 
 ## Manual installation
 
-Use Git, Python 3.12, Node.js 24 and npm. The following commands clone the project and build the interface. If you already have the repository open, start at the virtual environment step.
+To use the manual server instead of the setup wizard, use Git, Python 3.12, Node.js 24 and npm. The following commands clone the project and build the interface. If you already have the repository open, start at the virtual environment step.
 
 ```sh
 git clone https://github.com/abdallanicholas-bot/BreachLab-.git
@@ -131,7 +141,7 @@ Set `BREACHLAB_INDICATORS` to a trusted local UTF-8 list with one ASCII hostname
 
 Activate the project’s virtual environment and open `backend/`. Use `python -m breachlab --analyst NAME` or `python -m breachlab --reviewer NAME` with the same workspace directory as the server. Store the printed key privately. Open the bare loopback URL in a separate browser profile and enter the key. Use `python -m breachlab --accounts` to list names and `python -m breachlab --revoke NAME` to revoke future API access. Named keys persist across restarts. The private server launch link is a separate, full-access credential. Reviewers can read and export **all** case reports including notes. Analysts can change all cases. Keep the terminal and database under a trusted operator’s control.
 
-## Release checks
+## Previous 0.2.0 release checks
 
 The 0.2.0 checks covered clean setup on Linux with Python 3.12 and Node 24, Chromium workflows, EVTX input, a 20,000-event index and upgrades from schema 2. The [development guide](DEVELOPMENT.md) describes the tests and optional fixtures. Windows and macOS setup instructions have not been exercised on those platforms. The optional VirusTotal client was tested with simulated responses only.
 
@@ -166,3 +176,9 @@ Choose **Link to a case** below a local assessment or saved indicator. Check the
 ## Scenario versions
 
 Save the lab and select **Custom** to specify the lesson, participants, goal, hint, review notes and service requirements. **Save scenario version** stores the initial network. **Load for editing** uses those rules on the current lab. **Replay saved network** uses the saved topology and original scenario time. Run history records the replay time separately. Web incident, Suspicious sign-ins and Phishing incident are additional synthetic lessons.
+
+## Standalone launcher
+
+Use **Settings → Make an encrypted backup** before changing versions. The optional update check requests only the public version file from GitHub. It does not install anything. Extract each release separately. Your workspace lives outside the application. Keep the old folder until the new installation opens a case and verifies its original.
+
+The browser launcher remembers the folder, analyst display name and optional provider switch. Local account keys remain separate from this launch identity. Open the app with `--setup` to review these settings or restore to an empty folder. Use `--no-browser` to print a one-use link if browser opening fails. Existing protected workspaces ask for the original evidence passphrase on restart. Manage accounts from source as below or use the bundled executable with `--manage --accounts` and the desired BREACHLAB_HOME.

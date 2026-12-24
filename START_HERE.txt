@@ -1,0 +1,21 @@
+BreachLab 0.3.0
+
+1. Extract the entire folder. Keep _internal beside the application.
+2. Open BreachLab.exe on Windows or BreachLab on Linux and macOS.
+3. The setup page opens in your browser. Keep the suggested folder or choose
+   a private local folder on an encrypted drive. Choose your analyst name.
+4. External reports start disabled. Keep them off for local-only training.
+   Save any passphrase you choose. There is no reset.
+5. Open the workspace and choose Launch BreachLab. Try a synthetic lesson.
+6. Use Stop BreachLab before closing the browser. Closing a tab alone leaves
+   the local server running. Ctrl+C in its terminal also stops the server.
+
+If the browser does not open, set a default browser and launch again.
+Use --no-browser from a terminal to display a private, single-use link.
+Use --setup to reopen setup. Back up from Settings before an update.
+To restore, select a NEW empty folder and the trusted encrypted backup
+in setup. Enter the backup passphrase, then unlock protected evidence
+with the original vault passphrase if prompted.
+
+Keep the server on this computer. Protect the workspace, backups and reports.
+See README.md for what was tested and the limits of each feature.

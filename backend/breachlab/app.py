@@ -1,4 +1,5 @@
 import logging
+import sys
 import os
 import sqlite3
 from pathlib import Path
@@ -31,7 +32,7 @@ from .workspace import router as workspace_router
 log = logging.getLogger("uvicorn.error")
 
 
-def create_app(path: Path, key: str) -> FastAPI:
+def create_app(path: Path, key: str, operator_name="Local analyst") -> FastAPI:
     if not key:
         raise ValueError("A workspace key is required")
     initialize(path)
@@ -39,11 +40,13 @@ def create_app(path: Path, key: str) -> FastAPI:
         raise ValueError("Unlock the protected workspace before starting.")
     backfill(path)
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
+    app.state.external = True
+    app.state.desktop = False
     app.state.database = path
     app.state.indicators = read_indicators(os.environ.get("BREACHLAB_INDICATORS"))
-    dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+    dist = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2])) / "frontend" / "dist"
     app.state.dist = dist
-    app.add_middleware(LocalBoundary, key=key, path=path)
+    app.add_middleware(LocalBoundary, key=key, path=path, operator_name=operator_name)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_input(request: Request, exc: RequestValidationError):

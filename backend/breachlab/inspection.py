@@ -54,6 +54,8 @@ async def inspect(request: Request):
 
 @router.post("/reputation")
 def reputation(request: Request, data: Lookup):
+    if not request.app.state.external:
+        raise HTTPException(403, "External reports are disabled in the launcher.")
     return providers.report(request.app.state.database, "VirusTotal",
                             "Hash" if data.kind=="files" else "Domain", data.value, data.consent, True)
 
@@ -68,4 +70,6 @@ class Query(Input):
 
 @router.post("/lookup")
 def lookup(request: Request, data: Query):
+    if not request.app.state.external:
+        raise HTTPException(403, "External reports are disabled in the launcher.")
     return providers.report(request.app.state.database, **data.model_dump())

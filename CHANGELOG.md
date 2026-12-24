@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 · 7 · Standalone launcher · 2026-12-24
+
+Added a PyInstaller folder build, browser setup and shutdown, a single-use launch exchange, privacy settings, manual version check and native build jobs.
+
 ## 0.3.0 · 6 · Scenario versions · 2026-12-24
 
 Added per-service firewall decisions, synthetic DNS and TCP observations, three incident lessons, a versioned scenario editor and deterministic replay.

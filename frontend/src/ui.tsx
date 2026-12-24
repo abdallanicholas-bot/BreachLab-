@@ -39,7 +39,7 @@ export function Heading({ title, description, children }: { title: string; descr
   </div>
 }
 
-export function Shell({ page, lock, children }: { page: Page; lock: () => void; children: ReactNode }) {
+export function Shell({ page, lock, children,stop }: { stop?:ReactNode; page: Page; lock: () => void; children: ReactNode }) {
   const [showNav, setShowNav] = useState(false)
   useEffect(() => {
     const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setShowNav(false) }
@@ -62,7 +62,7 @@ export function Shell({ page, lock, children }: { page: Page; lock: () => void; 
         {link('dashboard')}{link('investigations')}{link('reports')}
         <span className="label">Tools</span>
         {link('intelligence')}{link('phishing')}{link('forensics')}{link('range')}
-        <div className="bottom">{link('settings')}
+        <div className="bottom">{link('settings')}{stop}
           <button onClick={lock}><LockKeyhole size={17} />Lock workspace</button>
         </div>
       </nav>

@@ -25,7 +25,8 @@ HEADERS = {
 
 
 class LocalBoundary:
-    def __init__(self, app: ASGIApp, key: str, path):
+    def __init__(self, app: ASGIApp, key: str, path, operator_name="Local analyst"):
+        self.operator_name = operator_name
         self.path = path
         self.app = app
         self.expected = f"Bearer {key}".encode("ascii")
@@ -54,11 +55,11 @@ class LocalBoundary:
         if path == "/" or path.startswith("/assets/"):
             return await self.app(scope, receive, respond)
         supplied = headers.get("authorization", "").encode("latin1")
-        name, role = "Local analyst", "analyst"
+        name, role = self.operator_name, "analyst"
         operator = secrets.compare_digest(supplied, self.expected)
         if not operator:
             account = None
-            if supplied.startswith(b"Bearer bl_") and len(supplied) == 53:
+            if self.path is not None and supplied.startswith(b"Bearer bl_") and len(supplied) == 53:
                 account = await run_in_threadpool(identify, self.path, supplied[7:])
             if not account:
                 return await refuse(401, "Use a valid account key or the current launch key.")

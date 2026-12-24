@@ -5,6 +5,11 @@ export function json(method: 'POST' | 'PUT', body: unknown): RequestInit {
 const keyName = 'breachlab-key'
 
 export function launchKey(): string {
+  if (location.hash.startsWith('#start=')) {
+    const ticket = location.hash.slice(7)
+    history.replaceState(null, '', location.pathname)
+    return 'start:' + ticket
+  }
   if (location.hash.startsWith('#key=')) {
     const key = location.hash.slice(5)
     history.replaceState(null, '', location.pathname)

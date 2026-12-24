@@ -32,6 +32,7 @@ export interface Analysis {
 export interface Workspace {
   role: string
   name: string
+  desktop?: boolean
   operator?: boolean
   protected?: boolean
   providers: Record<string,string[]>
