@@ -16,13 +16,23 @@ class IntelTest(LocalServer):
             net.assert_not_called()
 
     def test_public_certificate(self):
-        import ssl
+        from datetime import UTC, datetime
         from cryptography import x509
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         from cryptography.hazmat.primitives.serialization import Encoding
-        der = ssl.create_default_context().get_ca_certs(binary_form=True)[0]
-        pem = x509.load_der_x509_certificate(der).public_bytes(Encoding.PEM).decode()
+        # A synthetic, expired leaf. Do not depend on the host's CA store.
+        key = Ed25519PrivateKey.generate()
+        name = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "lesson.test")])
+        cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).serial_number(1)
+                .public_key(key.public_key()).not_valid_before(datetime(2020, 1, 1, tzinfo=UTC))
+                .not_valid_after(datetime(2021, 1, 1, tzinfo=UTC))
+                .add_extension(x509.SubjectAlternativeName([x509.DNSName("lesson.test")]), critical=False)
+                .sign(key, None))
+        pem = cert.public_bytes(Encoding.PEM).decode()
         data = self.api("intel/certificate","POST",{"pem":pem})
         self.assertEqual(len(data["value"]),64)
+        self.assertEqual(data["facts"]["DNS"], "lesson.test")
+        self.assertEqual(data["findings"][0]["title"], "Outside validity dates")
 
     @patch.dict("os.environ",{"BREACHLAB_VT_KEY":"mock","BREACHLAB_ABUSEIPDB_KEY":"mock"})
     @patch("http.client.HTTPSConnection")

@@ -158,7 +158,7 @@ class Desktop:
                         vault.restore(local(body.restore),self.path,password)
                         self.protected=upgrade_status(self.path)[1]
                         if self.protected:
-                            raise HTTPException(409,"Restored. Clear the restore field, then enter the original evidence passphrase.")
+                            return {"ready": False, "unlock": True}
                         password=""
                     self.open_workspace(password)
                     return {"ready":True}
@@ -230,7 +230,11 @@ def main():
                 print(url,flush=True)
             else:
                 print("Opening your browser...",flush=True)
-                if not webbrowser.open(url,new=2):
+                try:
+                    opened = webbrowser.open(url, new=2)
+                except (OSError, webbrowser.Error):
+                    opened = False
+                if not opened:
                     print("No default browser. Restart with --no-browser to display a private link.",flush=True)
                     server.should_exit=True
 

@@ -23,10 +23,17 @@ class DesktopTest(unittest.TestCase):
             browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
             page=browser.new_page()
             page.set_default_timeout(15000)
-            for run in range(2):
+            root = Path(home.name)
+            archive = root / "backup.age"
+            for run in range(3):
+                location = root if run < 2 else root / "recovered workspace"
+                if run == 2:
+                    from breachlab import vault
+                    vault.enable(root / "workspace.sqlite3", "test evidence passphrase")
+                    vault.backup(root / "workspace.sqlite3", archive, "different test backup password")
                 bundle=os.getenv("BREACHLAB_BINARY")
                 cmd=[bundle] if bundle else [sys.executable,"-m","breachlab.desktop"]
-                env={**os.environ,"BREACHLAB_HOME":home.name,"PYTHONIOENCODING":"utf-8"}
+                env={**os.environ,"BREACHLAB_HOME":str(location),"PYTHONIOENCODING":"utf-8"}
                 if bundle:
                     env["PATH"]=os.environ.get("SystemRoot","/usr") + ("\\System32" if os.name=="nt" else "/bin")
                     for name in ("VIRTUAL_ENV","PYTHONPATH","PYTHONHOME"):
@@ -46,10 +53,20 @@ class DesktopTest(unittest.TestCase):
                             self.fail(proc.stderr.read(1200))
                         address=urlsplit(link)
                         page.goto(link)
-                        if run==0:
+                        if run in (0, 2):
                             page.get_by_text("Start setup").click()
                             page.get_by_label("Local analyst name").fill("Operator")
+                            if run == 2:
+                                page.get_by_text("Restore a backup into a new folder").click()
+                                page.get_by_label("Full path to a trusted").fill(str(archive))
                             page.get_by_role("button",name="Privacy and security").click()
+                            if run == 2:
+                                page.get_by_label("Backup passphrase", exact=True).fill("different test backup password")
+                                page.get_by_role("button", name="Open workspace").click()
+                                field = page.get_by_label("Evidence passphrase", exact=True)
+                                field.wait_for()
+                                self.assertEqual(field.input_value(), "")
+                                field.fill("test evidence passphrase")
                             page.get_by_role("button",name="Open workspace").click()
                             page.get_by_role("button",name="Launch BreachLab").click()
                         page.get_by_role("heading",name="Workspace overview").wait_for()
@@ -67,6 +84,11 @@ class DesktopTest(unittest.TestCase):
                             page.get_by_role("heading",name="Survives restart").wait_for()
                         else:
                             page.get_by_role("link",name="Survives restart",exact=True).wait_for()
+                            if run == 2:
+                                page.get_by_role("link", name="Forensics").click()
+                                page.locator(".evidence summary").first.click()
+                                page.get_by_role("button", name="Verify SHA-256").click()
+                                page.locator("summary").get_by_text("Verified").wait_for()
                         page.once("dialog",lambda d:d.accept())
                         page.get_by_role("button",name="Stop BreachLab").click()
                         self.assertEqual(proc.wait(15),0)
@@ -77,7 +99,8 @@ class DesktopTest(unittest.TestCase):
                             proc.terminate()
                             proc.wait(10)
             browser.close()
-        self.assertTrue((Path(home.name)/"workspace.sqlite3").is_file())
+        self.assertTrue((root / "workspace.sqlite3").is_file())
+        self.assertTrue((root / "recovered workspace" / "workspace.sqlite3").is_file())
 
     def test_default_browser_and_vault(self):
         from breachlab import desktop

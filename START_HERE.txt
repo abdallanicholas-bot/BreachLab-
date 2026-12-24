@@ -6,7 +6,8 @@ BreachLab 0.3.0
    a private local folder on an encrypted drive. Choose your analyst name.
 4. External reports start disabled. Keep them off for local-only training.
    Save any passphrase you choose. There is no reset.
-5. Open the workspace and choose Launch BreachLab. Try a synthetic lesson.
+5. Open the workspace and choose Launch BreachLab. Select Start guided case
+   on the dashboard. You can restart the guide from Settings.
 6. Use Stop BreachLab before closing the browser. Closing a tab alone leaves
    the local server running. Ctrl+C in its terminal also stops the server.
 

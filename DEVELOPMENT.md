@@ -120,3 +120,9 @@ For a native build, install backend/requirements-build.txt in a fresh Python 3.1
 ## Guided investigation
 
 Run test_guide and the guided-case Chromium test with the browser suite. Verify skipping and restarting, no automatic import, verified bytes, keyboard repositioning, isolation and a saved report. Also check the dashboard, email, evidence and range at widths of 375, 768 and 1280 pixels. Automated tests cover keyboard actions and horizontal overflow. They do not establish screen-reader compatibility.
+
+## Release verification
+
+Install both development and build requirements and Chromium. After building the frontend, run `python package.py --verify`. A successful run writes a matching SHA-256 sidecar. Inspect the OS job logs and any skips before claiming coverage.
+
+On Linux the 0.3.0 checks passed 4 Node tests and 74 Python tests with the EVTX fixture and 18 Chromium workflow tests plus the launcher tests. A separate upgrade run used the original d0fb40b code to generate an investigation, lab, run, notes, report, account, preferences, eight events and two evidence files. All original columns of all 14 tables matched after upgrade, restart and encrypted recovery. The 24 new sightings did not duplicate. No known vulnerabilities were reported by npm audit or pip-audit for the tested dependency set. Provider tests used network substitutes.

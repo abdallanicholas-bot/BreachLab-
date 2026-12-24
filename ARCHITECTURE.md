@@ -53,7 +53,7 @@ Treat email, headers, URLs, logs and attachment metadata as untrusted data. Disp
 
 ## URL and attachment inspection
 
-The email worker also inspects standalone file signatures and ZIP directories under the same bounds. The provider client permits two validated identifier types, one TLS destination, no redirects and at most four calls per minute and 500 per rolling day per database. Other clients using the key share its provider quota. The service does not follow URLs. Redirect hints and internationalized names are heuristic only.
+The email worker also inspects standalone file signatures and ZIP directories under the same bounds. The Phishing Analysis reputation action passes a domain or digest to the shared VirusTotal adapter. The Threat Intelligence view also supports explicitly approved IP and URL reports. See Threat Intelligence below for cache and rate limits. Other clients using the key share its provider quota. The service does not follow URLs. Redirect hints and internationalized names are heuristic only.
 
 ## Evidence and custody
 
@@ -85,7 +85,7 @@ This build has no verified VM or attachment-detonation boundary. No guest contro
 
 ## Release checks
 
-The launcher creates a project-local virtual environment. A digest of the package manifests, lockfile, frontend sources and build configuration controls repeat setup. A missing build or an explicit rebuild also triggers installation. The digest is a cache key. Only run a trusted source package.
+The source launcher creates a project-local virtual environment. A digest of the package manifests, lockfile, frontend sources and build configuration controls repeat setup. A missing build or an explicit rebuild also triggers installation. The digest is a cache key. Only run a trusted source package.
 
 Migration 010 adds time, category and custody lookup indexes. The UI requests handling history when an evidence row opens and cancels obsolete read requests. The server validates evidence in a worker with a restricted environment, checks the digest before parsing and rechecks stored bytes inside the write transaction before inserting events. Indexing a previously indexed item is skipped. Use explicit verification for later integrity checks. The report flags known mismatches and omissions when the timeline or indicator limits are reached.
 
@@ -134,3 +134,7 @@ The bundled worker enters through a dedicated argument before server imports. Fr
 ## Guided investigation
 
 Migration 017 stores the guide choice by analyst display name. It is a convenience preference, never an access control. The guide follows the active route, reuses the real case, message, evidence and simulation screens and creates no automatic records. Finishing is self-directed. Dashboard counts include all inventory entries and indexed events, including training records.
+
+## Release verification
+
+A native job bundles the already-built UI and migrations, extracts its own archive to an empty folder and runs Chromium against that copy. The launcher test restricts PATH in the child process and removes Python environment overrides. It exercises one-time startup, saved workspace reentry, protected recovery with two different passphrases, a hash check and clean shutdown. The checksum file is a transfer check. Release signing remains separate.

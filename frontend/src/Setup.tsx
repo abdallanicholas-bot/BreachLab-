@@ -50,6 +50,8 @@ export function Setup({ state, ready }:{state:SetupState;ready:()=>void}) {
   const [name,setName]=useState(state.analyst)
   const [external,enable]=useState(state.external)
   const [source,restore]=useState('')
+  const [restored,setRestored]=useState('')
+  const unlocking=folder===restored && !!restored || folder===state.folder && state.protected
   const [problem,show]=useState('')
   const {run,saving,notice}=useSave()
   return <div className="welcome"><section className="panel block">
@@ -76,28 +78,30 @@ export function Setup({ state, ready }:{state:SetupState;ready:()=>void}) {
       <button className="btn primary" disabled={!folder.trim()||!name.trim()} onClick={()=>go(2)}>Privacy and security <ArrowRight size={16}/></button>
     </>}
     {step===2&&<>
-      <h1>{source?'Restore your workspace':state.protected?'Unlock your evidence':'Privacy and security'}</h1>
+      <h1>{source?'Restore your workspace':unlocking?'Unlock your evidence':'Privacy and security'}</h1>
+      {restored && restored===folder && !source && <Notice>Backup restored. Enter the original evidence passphrase to open this copy.</Notice>}
       <p>Only enable external reports if you have configured provider keys. You will confirm the exact domain, IP, file digest or entire URL before each request.</p>
       <form className="guide-steps" onSubmit={e=>{
         e.preventDefault()
-        const fields=new FormData(e.currentTarget)
+        const form=e.currentTarget
+        const fields=new FormData(form)
         const password=String(fields.get('password')||'')
-        if(!source&&!state.protected&&password!==fields.get('confirm')) return show('The passphrases differ.')
+        if(!source&&!unlocking&&password!==fields.get('confirm')) return show('The passphrases differ.')
         show('')
         void run(async()=>{
-          try {
-            await request('desktop/prepare',json('POST',{folder,analyst:name,external,password,restore:source}))
-            go(3)
-          } catch(e) {
-            if((e as Error).message.startsWith('Restored.')) {restore('');go(1)}
-            throw e
-          }
+          const response=await request<{ready:boolean; unlock?:boolean}>('desktop/prepare',
+            json('POST',{folder,analyst:name,external,password,restore:source}))
+          if (response.unlock) {
+            form.reset()
+            setRestored(folder)
+            restore('')
+          } else if (response.ready) go(3)
         })
       }}>
         <label className="check"><input type="checkbox" checked={external} onChange={e=>enable(e.target.checked)}/>Allow optional provider reports</label>
-        <label>{source?'Backup passphrase':state.protected?'Evidence passphrase':'Protect original evidence with a passphrase (optional)'}
-          <input type="password" name="password" required={state.protected||!!source} minLength={12} maxLength={512} autoComplete="off"/></label>
-        {!source&&!state.protected&&<label>Confirm optional passphrase<input type="password" name="confirm" autoComplete="new-password"/></label>}
+        <label>{source?'Backup passphrase':unlocking?'Evidence passphrase':'Protect original evidence with a passphrase (optional)'}
+          <input type="password" name="password" required={unlocking||!!source} minLength={12} maxLength={512} autoComplete="off"/></label>
+        {!source&&!unlocking&&<label>Confirm optional passphrase<input type="password" name="confirm" autoComplete="new-password"/></label>}
         <p>Use at least 12 characters. There is no reset. Metadata and derived text stay unencrypted. An existing database is backed up before migrations.</p>
         {problem&&<Notice error>{problem}</Notice>}
         <button className="btn primary" disabled={saving}>{saving?'Checking storage and starting BreachLab…':'Open workspace'}</button>

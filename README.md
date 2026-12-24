@@ -2,13 +2,16 @@
 
 **Version 0.3.0 · Local-first browser application**
 
+[Standalone setup](#start-the-standalone-app) · [Guided case](#guided-investigation) · [Release notes and verification](RELEASE.md)
+
 BreachLab brings email analysis, digital forensics and defensive training into one workspace. Run a simulated incident, preserve the generated logs and email in a case, review the timeline and export a report. You can also import your own authorized evidence.
 
 Use a trusted computer. The range models devices and policy decisions locally. It creates no real machines or traffic. External reputation checks are optional and require confirmation.
 
 | Available now | What you can do |
 | --- | --- |
-| Dashboard | See counts, review recent cases and follow activity back to a record. A new workspace starts empty. |
+| Dashboard | Start a guided case or review open cases, activity, indicator counts and indexed events. |
+| Threat Intelligence | Review domains, URLs, IPs, hashes and public certificates. Search the shared indicator inventory and link observations to cases. |
 | Phishing Analysis | Upload an `.eml` file or paste raw text. Review decoded headers, reported SPF, DKIM and DMARC, body text, defanged web links, attachment metadata and SHA-256 hashes. Check URL structure and file signatures, review optional reputation results and export JSON. |
 | Investigations | Start a case from an email or link it to an existing case. Record notes, change status, filter and search. Reopen associated analyses without re-importing. |
 | Forensics | Preserve sources, verify digests, record custody and reconstruct a timeline across files. |
@@ -19,7 +22,7 @@ Use a trusted computer. The range models devices and policy decisions locally. I
 ## Start the standalone app
 
 1. Get the matching native archive from a successful [Native packages build](https://github.com/abdallanicholas-bot/BreachLab-/actions/workflows/native.yml) or the provided release package. Extract any outer ZIP, then extract the application archive. Keep the entire folder together.
-2. Open **BreachLab.exe** on Windows or **BreachLab** on Linux or macOS. Python and Node.js are included or unnecessary in a bundled installation. The browser opens automatically. Use builds you trust. These are unsigned development builds.
+2. Open **BreachLab.exe** on Windows or **BreachLab** on Linux or macOS. Python is bundled and Node.js is only needed for building from source. The browser opens automatically. Use builds you trust. These are unsigned development builds.
 3. Choose **Start setup**, accept the default workspace or paste a private local folder, and enter your analyst name. Keep external lookups off for local training. If you encrypt originals, save your passphrase somewhere safe.
 4. Choose **Open workspace**, then **Launch BreachLab**. On later starts, the app returns to the saved workspace. A protected workspace still asks for its passphrase.
 5. Save changes and use **Stop BreachLab** in the sidebar before closing the tab. If you locked the tab, you can stop the server with Ctrl+C in the launcher window.
@@ -44,7 +47,7 @@ python3.12 launch.py
 
 The first run downloads dependencies, creates `.venv`, builds the interface and starts the server. The default browser opens automatically. Keep the launcher running while you work. Choose **Stop BreachLab** to exit. Run the same command to reopen your cases with a new link.
 
-- Add `--setup-only` to prepare the installation without starting it, `--rebuild` to reinstall dependencies and rebuild, or `--port 8010` if port 8000 is busy.
+- Add `--setup-only` to prepare the installation without starting it, `--rebuild` to reinstall dependencies and rebuild, or `--port 8010` to request a fixed local port.
 - If Python is named `python` or `python3`, check its version with `--version` and substitute that command. If npm is missing after setup, reopen the terminal.
 - Upgrading an existing workspace? [Back it up first](#backup-and-recovery). The server applies database migrations at startup.
 
@@ -92,10 +95,10 @@ Open the **private local link** printed in the terminal. Keep it private because
 
 ## Local data and scope
 
-- The server listens on `127.0.0.1:8000`. Choose another local port with `--port 8010`.
+- BreachLab binds to `127.0.0.1`. The desktop and source launchers select an available port. The manual server defaults to port 8000. Use `--port 8010` to specify a port.
 - The default database is `~/.breachlab/workspace.sqlite3`. Set `BREACHLAB_HOME` to a private directory outside the checkout to isolate a workspace. Stop the server before backing up the directory.
 - Use a trusted computer with protected storage. SQLite metadata and derived data are **unencrypted**. Original bytes can use the optional evidence vault. Locking clears this tab's key. Restart the server to invalidate the temporary launch key. Revoke named keys individually.
-- Processing is local unless you confirm an external lookup. Keep the server on loopback. Original removal is explicit. There is no automatic retention policy or independent custody attestation.
+- Processing is local unless you confirm an external lookup or request a version check. Keep the server on loopback. Original removal is explicit. There is no automatic retention policy or independent custody attestation.
 
 ## Backup and recovery
 
@@ -143,7 +146,7 @@ Activate the project’s virtual environment and open `backend/`. Use `python -m
 
 ## Previous 0.2.0 release checks
 
-The 0.2.0 checks covered clean setup on Linux with Python 3.12 and Node 24, Chromium workflows, EVTX input, a 20,000-event index and upgrades from schema 2. The [development guide](DEVELOPMENT.md) describes the tests and optional fixtures. Windows and macOS setup instructions have not been exercised on those platforms. The optional VirusTotal client was tested with simulated responses only.
+The 0.2.0 checks covered clean setup on Linux with Python 3.12 and Node 24, Chromium workflows, EVTX input, a 20,000-event index and upgrades from schema 2. The [development guide](DEVELOPMENT.md) describes the tests and optional fixtures. That version's Windows and macOS instructions were untested. The 0.2.0 VirusTotal checks used simulated responses.
 
 ## Evidence protection and recovery
 
@@ -181,10 +184,14 @@ Save the lab and select **Custom** to specify the lesson, participants, goal, hi
 
 Use **Settings → Make an encrypted backup** before changing versions. The optional update check requests only the public version file from GitHub. It does not install anything. Extract each release separately. Your workspace lives outside the application. Keep the old folder until the new installation opens a case and verifies its original.
 
-The browser launcher remembers the folder, analyst display name and optional provider switch. Local account keys remain separate from this launch identity. Open the app with `--setup` to review these settings or restore to an empty folder. Use `--no-browser` to print a one-use link if browser opening fails. Existing protected workspaces ask for the original evidence passphrase on restart. Manage accounts from source as below or use the bundled executable with `--manage --accounts` and the desired BREACHLAB_HOME.
+The browser launcher remembers the folder, analyst display name and optional provider switch. Local account keys remain separate from this launch identity. Open the app with `--setup` to review these settings or restore to an empty folder. Use `--no-browser` to print a one-use link if browser opening fails. Existing protected workspaces ask for the original evidence passphrase on restart. Manage accounts from source as described under Optional local accounts or use the bundled executable with `--manage --accounts` and the desired BREACHLAB_HOME.
 
 ## Guided investigation
 
 Choose **Start guided case** on a new dashboard, or **Settings → Restart guided case** at any time. Skip or exit whenever you want. The guide loads synthetic text into an editor. Analyzing it and saving a lab creates persistent records. Use a separate training workspace to keep exercises apart from real cases. Follow the prompts to check a digest, compare containment runs and save your report.
 
 Press Tab to reach **Skip to content**. On the network canvas, use Tab to focus a device, Enter or Space to select it and the arrow keys to move it. Activating a focused connection removes that link.
+
+## Release verification
+
+See [RELEASE.md](RELEASE.md) for installation, verification, rollback and limitations. Linux checks passed with a clean application folder, a real 0.2.0 workspace and encrypted recovery. Check the [native workflow](https://github.com/abdallanicholas-bot/BreachLab-/actions/workflows/native.yml) for platform results on your commit. A Windows Server runner exercises the Windows build. Windows 10 and 11 desktop installation and macOS security prompts require separate testing.

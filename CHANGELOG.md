@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 · 9 · Release verification · 2026-12-24
+
+Prepared native archives with SHA-256 sidecars and automated extraction tests. Added schema-10 preservation and failed-backup checks, verified a real 0.2.0 upgrade, and separated the backup and vault passphrase steps during recovery.
+
 ## 0.3.0 · 8 · Guided investigation · 2026-12-24
 
 Added an optional guided training case, per-analyst guide preferences, inventory and timeline counts, a keyboard skip link and keyboard movement in the range. Fixed stale records after navigation while retaining expanded custody details during a refresh.
