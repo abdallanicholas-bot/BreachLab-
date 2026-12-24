@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { Clock, GitFork, X } from 'lucide-react'
+import { Clock, X } from 'lucide-react'
 import { request } from './api.ts'
 import { SearchInput, useRecord, useSave } from './shared.tsx'
 import { Relations } from './Relations.tsx'
 import { Notice } from './ui.tsx'
 
-interface EventRow {
+import { Processes, Signals } from './Processes.tsx'
+
+export interface EventRow {
+  evidence_id:string; fields:string;
   id: number; lab_id: string | null; stamp: string | null; original: string; assumption: string; source: string; ordinal: number
   description: string; actor: string; host: string; pid: string; parent: string; indicator: string; category: string
 }
@@ -17,7 +20,7 @@ function Time({ event }: { event: EventRow }) {
 }
 
 function EventDetail({ path, id, pick, filter }: { path: string; id: number; pick: Pick; filter: (q: string) => void }) {
-  const { data, error } = useRecord<{ item: EventRow; related: (EventRow & { reason: string })[] }>(path + '/' + id)
+  const { data, error } = useRecord<{ item: EventRow; related: (EventRow & { reason: string; confidence:string })[] }>(path + '/' + id)
   if (!data) return error ? <Notice error>{error}</Notice> : <p>Loading event…</p>
   const item = data.item
   return <section className="panel block event-detail">
@@ -28,41 +31,26 @@ function EventDetail({ path, id, pick, filter }: { path: string; id: number; pic
     {item.pid && <p>PID {item.pid} · Parent {item.parent || 'unknown'}</p>}
     {[item.actor, item.host, item.indicator].map((v, i) => v && <button className="entity" key={i} onClick={() => filter(v)}>
       {['Actor', 'Host', 'Indicator'][i]} · {v} →</button>)}
+    <dl className="intel-facts">{Object.entries(JSON.parse(item.fields) as Record<string,string>).map(([k,v])=>
+      <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     <h3>Possible relationships</h3>
     <p>Shared fields within 15 minutes suggest leads. They do not establish causation.</p>
     <Relations center={id} rows={data.related} pick={pick} />
     {!data.related.length && <p>No matching events.</p>}
     {data.related.map(row => <button className="event" key={row.id} onClick={() => pick(row.id)}>
-      <Time event={row}/><b>{row.source} · {row.reason}</b>{row.description}
+      <Time event={row}/><b>{row.source} · {row.reason} · {row.confidence} confidence</b>{row.description}
     </button>)}
   </section>
 }
 
-function Processes({ rows, pick }: { rows: EventRow[]; pick: Pick }) {
-  const processes = rows.filter(r => r.pid)
-  const children = (r: EventRow) => processes.filter(c => c.host === r.host && c.parent === r.pid && c.id !== r.id)
-  const seen = new Set<number>()
-  function branch(r: EventRow): React.ReactNode {
-    if (seen.has(r.id)) return null
-    seen.add(r.id)
-    return <li key={r.id}><button className="entity" onClick={() => pick(r.id)}>
-      <GitFork size={14}/>{r.host} · PID {r.pid} · {r.description.slice(0, 80)}
-    </button><ul>{children(r).map(branch)}</ul></li>
-  }
-  return <div className="block"><p>Process relationships on this page, grouped by host and reported parent ID. IDs can be reused.</p>
-    {!processes.length && <p>No process identifiers on this page.</p>}
-    <ul className="processes">{processes.filter(r => !processes.some(p => p.host === r.host && p.pid === r.parent)).map(branch)}{processes.map(branch)}</ul>
-  </div>
-}
-
-export function Timeline({ id }: { id: string }) {
+export function Timeline({ id,initial='',event=0 }: { id: string; initial?:string;event?:number }) {
   const [q, setQ] = useState('')
-  const [category, setCategory] = useState('')
+  const [category, setCategory] = useState(initial)
   const [source, setSource] = useState('')
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
   const [offset, setOffset] = useState(0)
-  const [selected, pick] = useState(0)
+  const [selected, pick] = useState(event)
   const [tree, showTree] = useState(false)
   const [status, setStatus] = useState('')
   const [revision, refresh] = useState(0)
@@ -104,17 +92,19 @@ export function Timeline({ id }: { id: string }) {
         <button className="btn" onClick={() => reset()}>Reset</button>
       </div>
     </div>
+    {category==='Authentication' && <Signals id={id} pick={pick}/>}
     <div className={selected ? 'timeline-split' : ''}>
       <section className="panel">
-        <div className="panel-head"><h2>{total} events</h2><button className="btn" onClick={() => showTree(!tree)}>{tree ? 'Chronology' : 'Process tree'}</button></div>
-        {tree ? <Processes rows={data?.rows ?? []} pick={pick}/> : <div className="chronology">
+        <div className="panel-head"><h2>{tree ? 'Case processes' : total+' events'}</h2><button className="btn" onClick={() => showTree(!tree)}>{tree ? 'Chronology' : 'Process tree'}</button></div>
+        {tree ? <Processes id={id} pick={pick}/> : <div className="chronology">
           {!total && <div className="empty"><p>No events yet. Build the timeline or adjust the filters.</p></div>}
           {data?.rows.map(row => <button className="event" aria-pressed={selected === row.id} onClick={() => pick(row.id)} key={row.id}>
             <span><Time event={row}/> · {row.lab_id && '[Simulation] '}{row.category} · {row.source}</span>
             <span>{row.description.slice(0, 220)}</span>
+            {row.fields !== '{}' && <span>{Object.values(JSON.parse(row.fields) as Record<string,string>).join(' · ').slice(0,280)}</span>}
           </button>)}
         </div>}
-        {total > 60 && <div className="pager">
+        {!tree && total > 60 && <div className="pager">
           <button disabled={!offset} onClick={() => setOffset(offset - 60)}>Previous</button>
           {offset + 1}–{Math.min(total, offset + 60)}
           <button disabled={offset + 60 >= total} onClick={() => setOffset(offset + 60)}>Next</button>

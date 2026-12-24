@@ -16,7 +16,7 @@ from .storage import audit, database, now
 from .workspace import Input
 
 router = APIRouter(prefix="/api")
-FORMATS = {"log", "txt", "csv", "json", "jsonl", "evtx", "eml"}
+FORMATS = {"log", "txt", "csv", "json", "jsonl", "evtx", "eml", "reg", "sqlite", "db"}
 
 
 class Note(Input):

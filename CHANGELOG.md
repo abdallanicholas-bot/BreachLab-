@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 · 4 · Artifact views and graph · 2026-12-24
+
+Added REG and browser SQLite support, process branches, file and account views, repeated sign-in failure leads and an interactive case graph.
+
 ## 0.3.0 · 3 · Indicator inventory · 2026-12-24
 
 Indexed evidence, messages, events, simulation artifacts and provider observations with immutable sighting history and revision-checked analyst reviews.

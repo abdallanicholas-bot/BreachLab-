@@ -100,3 +100,7 @@ Test intel, inspection, mail and the local browser workflow. Provider tests mock
 ## Indicator inventory
 
 Run test_inventory, test_reports and test_browser.BrowserTest.test_inventory_review. Confirm matching across two cases, stable values after backfill, IPv6 normalization, stale edits, preserved notes and provider history.
+
+## Artifact views and graph
+
+Test REG exports, closed SQLite copies, malformed evidence, process IDs, account activity, EVTX, case isolation and graph-to-timeline navigation. Useful fields include path, old_path, action, process, pid, ppid, ip, sha256, referrer, url and eventid.

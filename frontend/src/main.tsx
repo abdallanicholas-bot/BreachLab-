@@ -118,7 +118,7 @@ function App() {
       case 'dashboard': return <Dashboard {...props} />
       case 'investigations': return id ? <CaseEditor key={id} id={id} {...props} /> : <CaseIndex {...props} />
       case 'phishing': return id ? <Review key={id} {...props} id={id} /> : <Inbox {...props} />
-      case 'forensics': return <Forensics id={id} {...props} />
+      case 'forensics': return <Forensics key={id} id={id} {...props} />
       case 'range': return <Range key={id} id={id} {...props} />
       case 'intelligence': return <Intelligence id={id} key={id} {...props} />
       case 'settings': return <Settings {...props} />

@@ -5,6 +5,7 @@ import { formatTime, type ViewProps } from './records.ts'
 import { useRecord, useSave, SearchInput } from './shared.tsx'
 import { Heading, Notice } from './ui.tsx'
 import { Retention } from './Retention.tsx'
+import { Graph } from './Graph.tsx'
 import { Timeline } from './Timeline.tsx'
 import './forensics.css'
 
@@ -54,10 +55,10 @@ function History({ item, refresh, workspace }: ViewProps & { item: Evidence; ref
   </div>
 }
 
-function Inventory({ id, ...props }: ViewProps & { id: string }) {
+function Inventory({ id, focus, ...props }: ViewProps & { id: string;focus:string }) {
   const [version, setVersion] = useState(0)
   const [opened, setOpened] = useState<Set<string>>(new Set())
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(focus)
   const path = 'cases/' + id + '/evidence'
   const { data, error } = useRecord<{ items: Evidence[] }>(path + '?v=' + version)
   const { run, saving, notice } = useSave()
@@ -82,9 +83,9 @@ function Inventory({ id, ...props }: ViewProps & { id: string }) {
       })
     }}>
       <h2>Import evidence</h2>
-      <p>UTF-8 LOG, TXT, CSV, JSON, JSONL, Windows EVTX or EML · 2 MiB maximum. Original bytes stay on this computer.</p>
+      <p>UTF-8 LOG, TXT, CSV, JSON, JSONL, Windows EVTX, REG, browser SQLite or EML · 2 MiB maximum. Original bytes stay on this computer.</p>
       <div className="pair">
-        <label>Source file<input type="file" name="file" accept=".log,.txt,.csv,.json,.jsonl,.eml,.evtx" required /></label>
+        <label>Source file<input type="file" name="file" accept=".log,.txt,.csv,.json,.jsonl,.eml,.evtx,.reg,.db,.sqlite" required /></label>
         <label>Acquired from<input name="origin" placeholder="Device, collector or source export" required maxLength={500} /></label>
       </div>
       {notice}
@@ -109,7 +110,9 @@ function Inventory({ id, ...props }: ViewProps & { id: string }) {
 }
 
 export function Forensics({ id, ...props }: ViewProps & { id: string }) {
-  const [timeline, view] = useState(false)
+  const [tab, view] = useState('Evidence')
+  const [focus, setFocus] = useState('')
+  const [event,pick] = useState(0)
   const cases = props.workspace.cases
   const selected = id ? cases.find(row => row.id === id) : cases[0]
   if (id && !selected) return <Notice error>Unknown case. <a href="#/forensics">Select an investigation</a></Notice>
@@ -124,9 +127,11 @@ export function Forensics({ id, ...props }: ViewProps & { id: string }) {
         <a href={'#/reports/' + selected.id}>Case report →</a>
         <a href={'#/investigations/' + selected.id}>Case notes →</a>
       </div>
-      <div className="switch forensic-tabs"><button aria-pressed={!timeline} onClick={() => view(false)}>Evidence</button>
-        <button aria-pressed={timeline} onClick={() => view(true)}>Timeline</button></div>
-      {timeline ? <Timeline key={selected.id} id={selected.id}/> : <Inventory key={selected.id} {...props} id={selected.id} />}
+      <div className="switch forensic-tabs">{['Evidence','Timeline','Files','Accounts','Browser','Registry','Graph'].map(name=>
+        <button key={name} aria-pressed={tab===name} onClick={()=>{view(name);pick(0);setFocus('')}}>{name}</button>)}</div>
+      {tab==='Evidence' ? <Inventory key={selected.id+focus} focus={focus} {...props} id={selected.id} /> :
+        tab==='Graph' ? <Graph key={selected.id} id={selected.id} open={n=>{pick(n);view('Timeline')}} evidence={n=>{setFocus(n);view('Evidence')}}/> :
+          <Timeline key={selected.id+tab} id={selected.id} initial={tab==='Files'?'File':tab==='Accounts'?'Authentication':tab==='Timeline'?'':tab} event={event}/>}
     </>}
   </>
 }

@@ -6,6 +6,7 @@ import re
 from datetime import datetime, UTC
 from email.utils import parsedate_to_datetime
 
+from .artifacts import browser, registry, enrich
 from .mail.indicators import defang
 from .mail.parser import CONTROL
 
@@ -24,6 +25,10 @@ WINDOWS = {4624: "Authentication", 4625: "Authentication", 4634: "Authentication
 
 
 def validate(raw, kind):
+    if kind in ("reg","db","sqlite"):
+        if next((registry if kind=="reg" else browser)(raw), None) is None:
+            raise ValueError
+        return
     if kind == "evtx":
         if (not raw.startswith(b"ElfFile\x00") or len(raw) < 69632
                 or raw[4096:4104] != b"ElfChnk\x00"):
@@ -83,6 +88,8 @@ def windows(raw):
         if isinstance(code, dict):
             code = code.get("#text")
         yield {
+            "eventid":code,"process":fields.get("NewProcessName") or fields.get("ProcessName"),
+            "path":fields.get("ObjectName"),"ip":fields.get("DestAddress") or fields.get("IpAddress"),
             "timestamp": record["timestamp"], "host": system.get("Computer"),
             "category": WINDOWS.get(int(code or 0), "Windows"),
             "description": f"Event {code} · Record {record['event_record_id']} · {fields}",
@@ -94,6 +101,9 @@ def windows(raw):
 
 
 def rows(raw, kind):
+    if kind in ("reg","db","sqlite"):
+        yield from (registry if kind=="reg" else browser)(raw)
+        return
     if kind == "evtx":
         yield from windows(raw)
         return
@@ -103,7 +113,13 @@ def rows(raw, kind):
     elif kind in ("json", "simulation"):
         doc = json.loads(text)
         if isinstance(doc, dict):
-            doc = doc.get("events", doc.get("Browser History", [doc]))
+            if "Browser History" in doc or "Downloads" in doc:
+                for item in doc.get("Browser History",[]):
+                    yield {"category":"Browser",**item}
+                for item in doc.get("Downloads",[]):
+                    yield {"category":"Browser","action":"Download",**item}
+                return
+            doc = doc.get("events",[doc])
         if not isinstance(doc, list):
             raise ValueError
         yield from doc
@@ -117,12 +133,15 @@ def rows(raw, kind):
                 continue
             match = PREFIX.match(line)
             date, description = match.groups() if match else ("", line)
-            row = {k: v for k, v in re.findall(r"\b(user|host|pid|ppid|indicator|file|ip)=([^\s]+)", description)}
+            row = {k: v for k, v in re.findall(r"\b(user|host|pid|ppid|indicator|file|ip|process|path|sha256|domain)=([^\s]+)", description)}
             if "sshd" in description:
                 user = re.search(r"(?:for|user=) (?:invalid user )?(\S+)", description)
                 if user:
                     row.setdefault("user", user[1])
                 row.setdefault("host", description.split()[0])
+                peer = re.search(r"\bfrom ([a-fA-F0-9:.]+)",description)
+                if peer:
+                    row["ip"] = peer[1]
             yield {**row, "timestamp": date, "description": description}
 
 
@@ -135,7 +154,12 @@ def normalize(row, year):
         return next((fields[k] for k in keys if fields.get(k)), "")
 
     original = get("timestamp", "time", "datetime", "date", "created_at", "last_visit_time", "modified")
-    if not original and get("time_usec"):
+    if not original and get("chromium_usec"):
+        original = get("chromium_usec")
+        from datetime import timedelta
+        stamp = (datetime(1601,1,1,tzinfo=UTC) + timedelta(microseconds=int(original))).isoformat(timespec="milliseconds")
+        note = "Converted from Chromium microseconds since 1601."
+    elif not original and get("time_usec"):
         original = get("time_usec")
         if re.fullmatch(r"[0-9]{1,17}", original):
             stamp = datetime.fromtimestamp(int(original) // 1000000, UTC).replace(
@@ -147,15 +171,16 @@ def normalize(row, year):
         stamp, note = timestamp(original, year)
     description = get("description", "message", "event", "title", "action", "path", "url") or str(row)
     kind = get("category", "type")
-    if kind.lower() in {key.lower() for key in CLASSES} | {"windows"}:
+    if kind.lower() in {key.lower() for key in CLASSES} | {"windows","registry"}:
         category = kind.capitalize()
     else:
         hint = (kind + " " + description).lower()
         category = next((key for key, words in CLASSES.items() if any(w in hint for w in words)),
                         "Browser" if get("url") else "Other")
+    category, extra = enrich(get,category,description)
     if len(description) > 750:
         note += " Display shortened."
-    return dict(stamp=stamp, original=original[:120], assumption=note, description=defang(CONTROL.sub("�", description[:750])),
+    return dict(fields=json.dumps(extra), stamp=stamp, original=original[:120], assumption=note, description=defang(CONTROL.sub("�", description[:750])),
                 category=category, actor=get("user", "actor", "username")[:100],
                 host=get("host", "computer", "device")[:140], pid=get("pid", "process_id")[:40],
                 parent=get("ppid", "parent", "parent_id")[:40],

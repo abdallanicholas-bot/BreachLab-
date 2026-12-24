@@ -257,3 +257,15 @@ class BrowserTest(LocalServer):
         p.get_by_text("Case lead",exact=False).first.wait_for()
         p.get_by_text("Indicator inventory").click()
         p.get_by_role("link",name="example.test").wait_for()
+
+    def test_graph(self):
+        p=self.page
+        p.get_by_role("link",name="Cyber Range").click()
+        p.get_by_role("button",name="Save lab").click()
+        p.get_by_role("button",name="Run exercise").click()
+        p.get_by_text("Investigate run").click()
+        p.get_by_role("button",name="Graph",exact=True).click()
+        p.get_by_label("Node type").select_option("Event")
+        p.get_by_role("button",name="Explore Event").first.click()
+        p.get_by_role("button",name="Open in timeline").click()
+        p.get_by_text("Possible relationships").wait_for()

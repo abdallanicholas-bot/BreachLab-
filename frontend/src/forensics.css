@@ -33,3 +33,10 @@
 .graph-point { cursor: pointer; }
 .graph-point:hover rect, .graph-point:focus rect { stroke: var(--accent); }
 .notice > div { overflow-wrap: anywhere; min-width: 0; }
+
+.switch.forensic-tabs { display:flex; flex-wrap:wrap; max-width:100% }
+.processes summary { cursor:pointer; color:var(--accent); overflow-wrap:anywhere }
+.processes .entity { white-space:normal }
+.processes { max-height:65vh; overflow:auto }
+.event span { min-width:0 }
+.chronology .entry { padding-block:10px }

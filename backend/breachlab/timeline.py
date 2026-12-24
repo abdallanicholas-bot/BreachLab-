@@ -18,12 +18,12 @@ FIELDS = "SELECT v.*, e.name AS source, e.lab_id"
 
 def insert_events(db, key, items):
     db.executemany("""INSERT INTO events
-        (evidence_id,ordinal,stamp,original,category,description,host,actor,indicator,pid,parent,assumption)
-        VALUES (:key,:ordinal,:stamp,:original,:category,:description,:host,:actor,:indicator,:pid,:parent,:assumption)""",
+        (evidence_id,ordinal,stamp,original,category,description,host,actor,indicator,pid,parent,assumption,fields)
+        VALUES (:key,:ordinal,:stamp,:original,:category,:description,:host,:actor,:indicator,:pid,:parent,:assumption,:fields)""",
         ({**item, "key": key, "ordinal": n} for n, item in enumerate(items, 1)))
     capture(db,key)
     capture_events(db,key)
-    history(db, key, "Timeline indexed", f"{len(items)} events · log-1")
+    history(db, key, "Timeline indexed", f"{len(items)} events · log-2")
 
 
 def index_source(path, key):
@@ -85,7 +85,7 @@ def events(request: Request, case: str, q: str = Query("", max_length=200),
             sql += " AND " + field
             args.append(value)
     if q:
-        sql += " AND instr(lower(v.description||' '||v.host||' '||v.actor||' '||v.indicator),lower(?))>0"
+        sql += " AND instr(lower(v.description||' '||v.host||' '||v.actor||' '||v.indicator||' '||v.fields),lower(?))>0"
         args.append(q)
     with database(request.app.state.database) as db:
         require_case(db, case)
@@ -113,5 +113,5 @@ def related(request: Request, case: str, event_id: int):
                  item["parent"], item["pid"], item["stamp"]))
             for other in rows:
                 reason = [f for f in ("actor","indicator") if item[f] and item[f] == other[f]]
-                hints.append({**dict(other), "reason": ", ".join(reason) or "host and process IDs"})
+                hints.append({**dict(other), "confidence": "Medium" if len(reason)>1 else "Low", "reason": ", ".join(reason) or "host and process IDs"})
         return {"item": dict(item), "related": hints}

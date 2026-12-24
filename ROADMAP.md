@@ -8,7 +8,7 @@
 | 1 | Implemented | Protection, retention, backup and parser controls |
 | 2 | Implemented | Passive intelligence, findings and provider consent |
 | 3 | Implemented | Shared indicator inventory and provenance |
-| 4 | Pending | Artifact views, process trees and graph |
+| 4 | Implemented | Artifact views, process trees and graph |
 | 5 | Pending | Case integration, playbooks and reports |
 | 6 | Pending | Synthetic network policy and scenario editor |
 | 7 | Pending | Native launcher and installation |

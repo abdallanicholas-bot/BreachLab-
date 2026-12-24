@@ -103,11 +103,11 @@ In Phishing Analysis expand **Inspect a URL or file separately**. Checks stay lo
 
 ## Evidence and custody
 
-Choose **Forensics**, select a case, choose a file and record its source. Each file can be up to 2 MiB. Supported formats include Windows EVTX, EML, UTF-8 text and syslog, CSV, JSON and JSONL. Use a header row with distinct names for CSV. JSON may contain event objects, an array, or an export with an `events` or `Browser History` array. JSONL requires one object per line. Expand a row to verify its bytes again, append a custody note or follow a linked analysis. A mismatch requires independent review. Keep original evidence outside the application.
+Choose **Forensics**, select a case, choose a file and record its source. Each file can be up to 2 MiB. Supported formats include Windows EVTX, EML, UTF-8 text and syslog, CSV, JSON, JSONL, REG and selected browser SQLite databases. Use a header row with distinct names for CSV. JSON may contain event objects, an array, or an export with an `events` or `Browser History` array. JSONL requires one object per line. Expand a row to verify its bytes again, append a custody note or follow a linked analysis. A mismatch requires independent review. Keep original evidence outside the application.
 
 ## Forensic timeline
 
-Select **Forensics → Timeline → Build timeline** after adding sources. Filter by category, time, source or text. Choose a row to inspect its original time, filter by actor, host or indicator, and review potential relationships. Process trees cover the visible page. Times without zones assume UTC. Traditional syslog uses the import year. Missing times sort last. Indexing accepts up to 20,000 events per file, subject to parsing and output limits. Indexing errors leave the source in the inventory. Review warnings and keep the original when splitting larger inputs into documented extracts.
+Select **Forensics → Timeline → Build timeline** after adding sources. Filter by category, time, source or text. Choose a row to inspect its original time, filter by actor, host or indicator, and review potential relationships. Process trees span up to 500 records with PIDs across the case. Times without zones assume UTC. Traditional syslog uses the import year. Missing times sort last. Indexing accepts up to 20,000 events per file, subject to parsing and output limits. Indexing errors leave the source in the inventory. Review warnings and keep the original when splitting larger inputs into documented extracts.
 
 ## Virtual network builder
 
@@ -152,3 +152,9 @@ Optional server environment variables are `BREACHLAB_VT_KEY` and `BREACHLAB_ABUS
 ## Indicator inventory
 
 In **Threat Intelligence → Indicator inventory**, search by value or classification, filter by type, source and severity, then select an indicator. Review the cases, linked nodes, source IDs and reputation history. Save a label, severity or observation without changing the recorded value. Add a new indicator to correct a value. An offline list match is independent of the analyst's severity rating. Offline lists now also accept IP addresses.
+
+## Artifact views and graph
+
+In Forensics, import a supported file and **Build timeline**. Use Files, Accounts, Browser and Registry as filtered timeline views. The process tree spans the first 500 records with PIDs. In Graph, choose a node, follow its source, or open an event in the timeline. Three reported failures for the same account and host in ten minutes are a low-confidence review lead.
+
+Use Windows Registry Editor 5 or REGEDIT4 text exports in UTF-8 or BOM-marked UTF-16. Key paths and value text are displayed. No binary hive decoding, last-write recovery or UserAssist decoding is performed. Use a consistent, closed copy of Chromium History or Firefox places renamed with a .db or .sqlite extension. Only compatible visits, referrers and selected Chromium downloads are read. WAL sidecars are excluded. The 2 MiB upload limit still applies. Use documented JSON extracts for larger inputs.

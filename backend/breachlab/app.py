@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from .evidence import router as evidence_router
 from .observations import backfill
 from .inventory import router as inventory_router
+from .graph import router as graph_router
 from .intel import router as intel_router
 from .inspection import router as inspection_router
 from .boundary import LocalBoundary
@@ -58,6 +59,7 @@ def create_app(path: Path, key: str) -> FastAPI:
     app.include_router(workspace_router)
     app.include_router(mail_router)
     app.include_router(inspection_router)
+    app.include_router(graph_router)
     app.include_router(intel_router)
     app.include_router(inventory_router)
     app.include_router(evidence_router)

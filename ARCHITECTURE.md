@@ -112,3 +112,7 @@ Schema 012 retains attributed report snapshots. The providers use fixed HTTPS de
 ## Indicator inventory
 
 Schema 013 associates normalized indicators with original evidence, optional events, timestamps and actors. Existing evidence and analyses are indexed once. A URL preserves path and query case. Hosts use ASCII IDNA and IPs use canonical notation. File and process names retain case. Old derived results may have truncated fields. Cases are resolved from evidence links at read time. The inventory shows 40 results per page, up to 25 linked cases per row, 100 recent sighting links and 20 recent provider reports per detail.
+
+## Artifact views and graph
+
+Schema 014 adds structured event fields. Original times stay separate from inferred dates. Parsed actions use reported values, selected Windows event IDs or text heuristics. SQLite input is deserialized into worker memory with trusted schema disabled, query-only mode and predefined selects. Graph edges use the case membership join, event source ID and typed sightings. Graph search and process IDs can suggest associations. They cannot demonstrate execution or intent. Existing indexed records keep their prior derived fields.
