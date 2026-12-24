@@ -3,6 +3,7 @@ import json
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
+from .observations import capture, capture_events
 from . import vault
 from .evidence import history, require_case
 from .logs import normalize
@@ -20,6 +21,8 @@ def insert_events(db, key, items):
         (evidence_id,ordinal,stamp,original,category,description,host,actor,indicator,pid,parent,assumption)
         VALUES (:key,:ordinal,:stamp,:original,:category,:description,:host,:actor,:indicator,:pid,:parent,:assumption)""",
         ({**item, "key": key, "ordinal": n} for n, item in enumerate(items, 1)))
+    capture(db,key)
+    capture_events(db,key)
     history(db, key, "Timeline indexed", f"{len(items)} events · log-1")
 
 

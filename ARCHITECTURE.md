@@ -108,3 +108,7 @@ The parser runs in an empty temporary directory with a reduced environment, Pyth
 ## Threat Intelligence
 
 Schema 012 retains attributed report snapshots. The providers use fixed HTTPS destinations, no redirect following, 6-second socket timeouts and 1 MiB response limits. Local ceilings are four requests per minute, 500 daily for VirusTotal and 100 for AbuseIPDB. A missing key disables an adapter. Passive domain data can include registrar, dates, DNS, nameservers and recorded TLS details. IP reports may contain hosting, ASN, country and associated hostnames. No active DNS, reverse DNS, URL fetch or TLS probing occurs. The IP reverse name is computed locally. No findings establish intent.
+
+## Indicator inventory
+
+Schema 013 associates normalized indicators with original evidence, optional events, timestamps and actors. Existing evidence and analyses are indexed once. A URL preserves path and query case. Hosts use ASCII IDNA and IPs use canonical notation. File and process names retain case. Old derived results may have truncated fields. Cases are resolved from evidence links at read time. The inventory shows 40 results per page, up to 25 linked cases per row, 100 recent sighting links and 20 recent provider reports per detail.

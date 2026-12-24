@@ -1,5 +1,6 @@
 """Optional offline digest, domain and HTTP(S) host lists supplied by the operator."""
 import re
+import ipaddress
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -19,8 +20,11 @@ def read_indicators(filename):
         if value.startswith(("https://", "http://")):
             value = urlsplit(value).hostname or ""
         value = value.removesuffix(".").replace("[.]", ".")
-        if not re.fullmatch(r"[0-9a-f]{64}|[a-z0-9_-]+(?:\.[a-z0-9_-]+)+", value) or len(value) > 253:
-            raise ValueError("Use one SHA-256, ASCII host or HTTP(S) URL per line.")
+        try:
+            value = str(ipaddress.ip_address(value))
+        except ValueError:
+            if not re.fullmatch(r"[0-9a-f]{64}|[a-z0-9_-]+(?:\.[a-z0-9_-]+)+", value) or len(value) > 253:
+                raise ValueError("Use one IP, SHA-256, ASCII host or HTTP(S) URL per line.")
         entries.add(value)
         if len(entries) > 100000:
             raise ValueError("Offline list exceeds 100,000 unique indicators.")

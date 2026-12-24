@@ -13,6 +13,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Header, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 
+from ..observations import capture
 from .. import vault
 from ..watchlist import matches
 from ..storage import audit, database, now
@@ -75,6 +76,7 @@ def analyze(path: Path, raw: bytes, name: str, source: str, case=None, origin=""
             (key, evidence_id, VERSION, report["subject"], report["assessment"],
              json.dumps(report), timestamp),
         )
+        capture(db,evidence_id)
         if case:
             db.execute("INSERT INTO case_evidence VALUES (?,?,?)", (case, evidence_id, timestamp))
             db.execute("UPDATE investigations SET updated_at=? WHERE id=?", (timestamp, case))

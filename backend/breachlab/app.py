@@ -9,6 +9,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .evidence import router as evidence_router
+from .observations import backfill
+from .inventory import router as inventory_router
 from .intel import router as intel_router
 from .inspection import router as inspection_router
 from .boundary import LocalBoundary
@@ -32,6 +34,7 @@ def create_app(path: Path, key: str) -> FastAPI:
     initialize(path)
     if vault.locked(path):
         raise ValueError("Unlock the protected workspace before starting.")
+    backfill(path)
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
     app.state.database = path
     app.state.indicators = read_indicators(os.environ.get("BREACHLAB_INDICATORS"))
@@ -56,6 +59,7 @@ def create_app(path: Path, key: str) -> FastAPI:
     app.include_router(mail_router)
     app.include_router(inspection_router)
     app.include_router(intel_router)
+    app.include_router(inventory_router)
     app.include_router(evidence_router)
     app.include_router(retention_router)
     app.include_router(timeline_router)

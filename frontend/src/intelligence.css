@@ -8,3 +8,11 @@
 .intel-facts dt { color:var(--muted); text-transform:capitalize }
 .intel-layout .btn { white-space:normal }
 @media(max-width:830px) { .intel-layout { grid-template-columns:minmax(0,1fr) } }
+
+.indicator-row { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:18px; border-bottom:1px solid var(--border); padding:6px 0 16px; overflow-wrap:anywhere }
+.indicator-row h3 { margin:8px 0 }
+.intel-tabs { margin-bottom:18px }
+.network-map { max-height:430px }
+.graph-point { cursor:pointer }
+.graph-point:hover rect,.graph-point:focus rect { stroke:var(--accent) }
+@media(max-width:700px){ .indicator-row { grid-template-columns:1fr; gap:6px } }

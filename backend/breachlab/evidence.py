@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import Field
 from starlette.concurrency import run_in_threadpool
 
+from .observations import capture
 from . import vault
 from .mail.parser import CONTROL
 from .mail.service import analyze, parse_in_worker
@@ -75,6 +76,7 @@ def ingest(path, case, name, origin, raw):
     parse_in_worker(raw, validation=kind)
     with database(path) as db:
         key = preserve(db, case, name, kind, origin, raw)
+        capture(db,key)
     return {"evidence_id": key}
 
 

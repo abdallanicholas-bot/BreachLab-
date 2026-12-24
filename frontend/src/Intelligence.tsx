@@ -1,7 +1,8 @@
+import { Inventory, IndicatorView, SaveIndicator } from './Inventory.tsx'
 import { useState } from 'react'
 import { Search, ShieldCheck } from 'lucide-react'
 import { json, request } from './api.ts'
-import { Heading, Notice } from './ui.tsx'
+import { Heading } from './ui.tsx'
 import { useSave } from './shared.tsx'
 import type { ViewProps } from './records.ts'
 import './intelligence.css'
@@ -78,7 +79,7 @@ function Workbench(props: ViewProps) {
       <p>No links opened or DNS requests made. Local results are temporary until saved.</p>{notice}
     </form>
     <div className="intelligence-results">{result ? <>
-      <section className="panel block"><Assessment result={result}/></section>
+      <section className="panel block"><Assessment result={result}/><SaveIndicator {...result}/></section>
       <Providers key={result.timestamp} {...props} result={result}/>
     </> : <div className="panel empty">
       <h2>Start with one indicator</h2><p>Compare a domain with an expected name, inspect a link without opening it, or check a certificate’s identity and validity dates.</p>
@@ -89,7 +90,8 @@ function Workbench(props: ViewProps) {
 export function Intelligence({ id, ...props }: ViewProps & { id:string }) {
   return <>
     <Heading title="Threat Intelligence" description="Inspect indicators and review attributed reports."/>
-    {id && <Notice>Choose a local investigation type.</Notice>}
-    <Workbench {...props}/>
+    <div className="actions intel-tabs"><a className={'btn '+(!id?'primary':'')} href="#/intelligence">Inspect</a>
+      <a className={'btn '+(id?'primary':'')} href="#/intelligence/inventory">Indicator inventory</a></div>
+    {!id ? <Workbench {...props}/> : id==='inventory' ? <Inventory/> : <IndicatorView {...props} id={id}/>}
   </>
 }

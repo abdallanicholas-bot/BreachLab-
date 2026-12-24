@@ -245,3 +245,15 @@ class BrowserTest(LocalServer):
         p.get_by_label("Expected domain").fill("example.test")
         p.get_by_text("Analyze locally").click()
         p.get_by_role("heading",name="Possible lookalike").wait_for()
+
+    def test_inventory_review(self):
+        p=self.page
+        p.get_by_role("link",name="Threat Intelligence").click()
+        p.get_by_label("Domain to inspect").fill("Example.test")
+        p.get_by_text("Analyze locally").click()
+        p.get_by_text("Save to inventory").click()
+        p.get_by_label("Analyst observation").fill("Case lead")
+        p.get_by_text("Save review").click()
+        p.get_by_text("Case lead",exact=False).first.wait_for()
+        p.get_by_text("Indicator inventory").click()
+        p.get_by_role("link",name="example.test").wait_for()

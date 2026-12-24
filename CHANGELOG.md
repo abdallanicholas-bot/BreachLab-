@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 · 3 · Indicator inventory · 2026-12-24
+
+Indexed evidence, messages, events, simulation artifacts and provider observations with immutable sighting history and revision-checked analyst reviews.
+
 ## 0.3.0 · 2 · Threat Intelligence · 2026-12-24
 
 Added local domain, IP, URL, digest and public PEM review, attributed findings, opt-in VirusTotal and AbuseIPDB adapters and cached reports.

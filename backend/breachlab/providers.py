@@ -12,6 +12,7 @@ from fastapi import HTTPException
 
 from .findings import finding
 from .storage import audit, database, now
+from .observations import record, relation
 from .values import normalize
 
 
@@ -143,5 +144,9 @@ def report(path, provider, kind, value, consent, refresh=False):
     with database(path) as db:
         db.execute("""INSERT INTO lookups(provider,kind,value,fetched,result,actor)
                     VALUES(?,?,?,?,?,current_actor())""",(provider,kind,value,response["timestamp"],payload))
+        key = record(db,kind,value,provider)
+        for field,linked in (("DNS A","IP"),("DNS AAAA","IP"),("DNS NS","Domain"),("TLS thumbprint_sha256","Certificate")):
+            for part in response["facts"].get(field,"").split()[:30]:
+                relation(db,key,record(db,linked,part,provider),provider + " · " + field)
         audit(db,"Reputation report · " + provider,kind)
     return response

@@ -148,3 +148,7 @@ Protect the full workspace with OS permissions and disk encryption. The database
 Open **Threat Intelligence**. Choose a type, enter a value and choose **Analyze locally**. Supply an expected domain for a limited lookalike check. Redirects are analyst-supplied or provider history. BreachLab never visits submitted sites. A public PEM yields dates, issuer, names and a fingerprint without chain verification. IP geography describes a network approximately.
 
 Optional server environment variables are `BREACHLAB_VT_KEY` and `BREACHLAB_ABUSEIPDB_KEY`. Keep them in a trusted OS secret manager and supply them to the running process only. Check provider terms before use. Each lookup asks for confirmation. VirusTotal URL reports disclose the entire URL including its query in reversible encoding. Prefer checking just the domain. Lookups save the value and response summary locally. Cache entries last six hours. Offline, cached and live findings are labeled separately. No report means unknown.
+
+## Indicator inventory
+
+In **Threat Intelligence → Indicator inventory**, search by value or classification, filter by type, source and severity, then select an indicator. Review the cases, linked nodes, source IDs and reputation history. Save a label, severity or observation without changing the recorded value. Add a new indicator to correct a value. An offline list match is independent of the analyst's severity rating. Offline lists now also accept IP addresses.

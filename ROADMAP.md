@@ -7,7 +7,7 @@
 | 0 | Verified | Baseline, architecture, migration and packaging plan |
 | 1 | Implemented | Protection, retention, backup and parser controls |
 | 2 | Implemented | Passive intelligence, findings and provider consent |
-| 3 | Pending | Shared indicator inventory and provenance |
+| 3 | Implemented | Shared indicator inventory and provenance |
 | 4 | Pending | Artifact views, process trees and graph |
 | 5 | Pending | Case integration, playbooks and reports |
 | 6 | Pending | Synthetic network policy and scenario editor |

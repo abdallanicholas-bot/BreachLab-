@@ -96,3 +96,7 @@ Run test_protection with test_release, test_evidence, test_accounts and test_mai
 ## Threat Intelligence
 
 Test intel, inspection, mail and the local browser workflow. Provider tests mock the network layer including rate limits, malformed data, cache use and consent. API references are [VirusTotal](https://docs.virustotal.com/reference/url-info) and [AbuseIPDB](https://docs.abuseipdb.com/api/v2).
+
+## Indicator inventory
+
+Run test_inventory, test_reports and test_browser.BrowserTest.test_inventory_review. Confirm matching across two cases, stable values after backfill, IPv6 normalization, stale edits, preserved notes and provider history.
