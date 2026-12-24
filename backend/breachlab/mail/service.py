@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import threading
 from pathlib import Path
 from typing import Literal
@@ -12,6 +13,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Header, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 
+from .. import vault
 from ..watchlist import matches
 from ..storage import audit, database, now
 from .parser import CONTROL
@@ -28,15 +30,22 @@ def parse_in_worker(raw: bytes, filename: str | None = None, *, log=None, valida
     if validation:
         args = ["validate", validation]
     try:
-        process = subprocess.run(
-            [sys.executable, "-m", "breachlab.mail.worker", *args],
-            cwd=Path(__file__).resolve().parents[2], input=raw,
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-            check=True, timeout=5, shell=False,
-            env={k: v for k, v in os.environ.items() if k in ("SYSTEMROOT", "WINDIR", "LANG", "LC_ALL", "TMP", "TEMP")},
-        )
+        with tempfile.TemporaryDirectory(prefix="bl-worker-") as work:
+            system = ("SYSTEMROOT", "WINDIR", "LANG", "LC_ALL", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH")
+            env = {k: v for k, v in os.environ.items() if k in system}
+            env.update(TMP=work, TEMP=work, TMPDIR=work)
+            root = Path(__file__).resolve().parents[2]
+            command = [sys.executable, "-I", "-B", "-c",
+                       "import sys; sys.path.insert(0, sys.argv.pop(1)); from breachlab.mail.worker import main; main()",
+                       str(root)]
+            if getattr(sys, "frozen", False):
+                command = [sys.executable, "--parse-worker"]
+            process = subprocess.run(
+                [*command, *args], cwd=work, input=raw, stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL, check=True, timeout=5, shell=False, env=env,
+            )
         result = json.loads(process.stdout)
-    except (subprocess.SubprocessError, ValueError):
+    except (subprocess.SubprocessError, ValueError, OSError):
         raise HTTPException(422, "This input could not be parsed within the processing limits.") from None
     finally:
         slots.release()
@@ -51,13 +60,14 @@ def analyze(path: Path, raw: bytes, name: str, source: str, case=None, origin=""
     key, evidence_id = uuid4().hex, uuid4().hex
     timestamp = now()
     with database(path) as db:
+        data = vault.pack(db, raw)
         db.execute(
-            """INSERT INTO evidence(id, name, source, raw, size, sha256, created_at, origin)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-            (evidence_id, name, source, raw, len(raw), digest, timestamp, origin),
+            """INSERT INTO evidence(id, name, source, raw, size, sha256, created_at, origin, original_size)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (evidence_id, name, source, data, len(data), digest, timestamp, origin, len(raw)),
         )
-        stored = db.execute("SELECT raw FROM evidence WHERE id = ?", (evidence_id,)).fetchone()[0]
-        if hashlib.sha256(stored).hexdigest() != digest:
+        stored = db.execute("SELECT raw FROM evidence WHERE id = ?", (evidence_id,)).fetchone()
+        if hashlib.sha256(vault.read(db, stored)).hexdigest() != digest:
             raise HTTPException(500, "Integrity check failed. Import cancelled.")
         db.execute(
             """INSERT INTO analyses(id, evidence_id, kind, version, title, assessment, result, created_at)
@@ -91,7 +101,7 @@ def analysis(request: Request, key: str):
     with database(request.app.state.database) as db:
         row = db.execute(
             """SELECT a.id, a.evidence_id, a.created_at, a.version, a.result,
-               e.name, e.source, e.size, e.sha256, e.lab_id
+               e.name, e.source, coalesce(e.original_size,e.size) AS size, e.phase, e.sha256, e.lab_id
                FROM analyses AS a JOIN evidence AS e ON a.evidence_id = e.id WHERE a.id = ?""",
             (key,),
         ).fetchone()

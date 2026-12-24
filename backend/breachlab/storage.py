@@ -1,4 +1,5 @@
 import sqlite3
+from uuid import uuid4
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import UTC, datetime
@@ -33,6 +34,15 @@ def initialize(path: Path) -> None:
         version = db.execute("PRAGMA user_version").fetchone()[0]
         if version > len(scripts):
             raise RuntimeError("The workspace was created by a newer BreachLab version.")
+        if version and version < len(scripts):
+            folder = path.parent / "before-upgrade"
+            folder.mkdir(mode=0o700, exist_ok=True)
+            target = folder / f"schema-{version}-{uuid4().hex}.sqlite3"
+            target.touch(mode=0o600, exist_ok=False)
+            with database(target) as copy:
+                db.backup(copy)
+                if copy.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                    raise RuntimeError("Backup verification failed. Upgrade cancelled.")
         for number, script in enumerate(scripts[version:], start=version + 1):
             if not script.name.startswith(f"{number:03}_"):
                 raise RuntimeError("Unexpected migration sequence")

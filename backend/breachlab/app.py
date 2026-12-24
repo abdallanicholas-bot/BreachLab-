@@ -15,6 +15,8 @@ from .mail.service import router as mail_router
 from .timeline import router as timeline_router
 from .labs import router as labs_router
 from .exercises import router as exercises_router
+from . import vault
+from .retention import router as retention_router
 from .reports import router as reports_router
 from .storage import initialize
 from .watchlist import read_indicators
@@ -27,6 +29,8 @@ def create_app(path: Path, key: str) -> FastAPI:
     if not key:
         raise ValueError("A workspace key is required")
     initialize(path)
+    if vault.locked(path):
+        raise ValueError("Unlock the protected workspace before starting.")
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
     app.state.database = path
     app.state.indicators = read_indicators(os.environ.get("BREACHLAB_INDICATORS"))
@@ -38,6 +42,10 @@ def create_app(path: Path, key: str) -> FastAPI:
     async def invalid_input(request: Request, exc: RequestValidationError):
         return JSONResponse({"detail": "Check the supplied fields and try again."}, 422)
 
+    @app.exception_handler(vault.pyrage.DecryptError)
+    async def unreadable(request: Request, exc):
+        return JSONResponse({"detail": "Protected evidence cannot be verified. Review the backup."}, 409)
+
     @app.exception_handler(sqlite3.Error)
     async def storage_error(request: Request, exc: sqlite3.Error):
         log.error("Workspace database error (%s)", type(exc).__name__)
@@ -47,6 +55,7 @@ def create_app(path: Path, key: str) -> FastAPI:
     app.include_router(mail_router)
     app.include_router(inspection_router)
     app.include_router(evidence_router)
+    app.include_router(retention_router)
     app.include_router(timeline_router)
     app.include_router(labs_router)
     app.include_router(exercises_router)

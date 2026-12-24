@@ -32,6 +32,8 @@ export interface Analysis {
 export interface Workspace {
   role: string
   name: string
+  operator?: boolean
+  protected?: boolean
   reputation: boolean
   storage: string
   schema: number

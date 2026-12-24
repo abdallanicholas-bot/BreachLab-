@@ -5,7 +5,7 @@
 | Step | State | Scope |
 | --- | --- | --- |
 | 0 | Verified | Baseline, architecture, migration and packaging plan |
-| 1 | Pending | Protection, retention, backup and parser controls |
+| 1 | Implemented | Protection, retention, backup and parser controls |
 | 2 | Pending | Passive intelligence, findings and provider consent |
 | 3 | Pending | Shared indicator inventory and provenance |
 | 4 | Pending | Artifact views, process trees and graph |

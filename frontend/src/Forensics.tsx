@@ -4,12 +4,13 @@ import { json, request } from './api.ts'
 import { formatTime, type ViewProps } from './records.ts'
 import { useRecord, useSave, SearchInput } from './shared.tsx'
 import { Heading, Notice } from './ui.tsx'
+import { Retention } from './Retention.tsx'
 import { Timeline } from './Timeline.tsx'
 import './forensics.css'
 
 export interface Evidence {
   id: string; name: string; origin: string; source: string; created_at: string; sha256: string
-  size: number; integrity: string | null; analysis_id: string | null; lab_id: string | null
+  phase: string; size: number; integrity: string | null; analysis_id: string | null; lab_id: string | null
 }
 type Chain = { id: number; stamp: string; action: string; detail: string; actor: string }
 
@@ -25,12 +26,13 @@ function History({ item, refresh, workspace }: ViewProps & { item: Evidence; ref
     <div className="actions">
       {item.analysis_id && <a className="btn" href={'#/phishing/' + item.analysis_id}>Email analysis</a>}
       {item.lab_id && <a className="btn" href={'#/range/' + item.lab_id}>Source lab</a>}
-      <button className="btn" disabled={saving} onClick={() => void run(async () => {
+      <button className="btn" disabled={saving || item.phase === 'Removed'} onClick={() => void run(async () => {
         await request(path + '/verify', { method: 'POST' })
         setVersion(v => v + 1)
         refresh()
       })}><FileCheck2 size={16}/>Verify SHA-256</button>
     </div>
+    {workspace.operator && <Retention item={item} refresh={() => { setVersion(v => v + 1); refresh() }}/>}
     {item.integrity === 'Mismatch' && <Notice error>Stored bytes differ from the import digest. Stop analysis and review the source.</Notice>}
     <form className="tools" onSubmit={e => {
       e.preventDefault()
@@ -96,7 +98,7 @@ function Inventory({ id, ...props }: ViewProps & { id: string }) {
       {shown?.map(item => <details key={item.id} className="evidence" onToggle={e => {
         if (e.currentTarget.open) setOpened(previous => new Set(previous).add(item.id))
       }}>
-        <summary>{item.name} <span className={'tag ' + (item.integrity === 'Mismatch' ? 'coral' : item.integrity ? 'mint' : '')}>
+        <summary>{item.name} {item.phase !== 'Active' && ' · ' + item.phase + ' '} <span className={'tag ' + (item.integrity === 'Mismatch' ? 'coral' : item.integrity ? 'mint' : '')}>
           {item.integrity ?? 'Checked at import'}</span>
           <small>{item.source} · {formatTime(item.created_at, props.workspace.preferences)}</small>
         </summary>

@@ -98,3 +98,9 @@ Keep the React shell, FastAPI boundary, bearer roles, SQLite transactions and im
 Use a typed local analyzer and fixed, consented provider adapters. A remote lookup must name its destination and the exact value. Imported redirect records can be reviewed without an outbound URL client. There is no isolated web retrieval service. The simulator accepts declarative policies only. Real guests need a separate broker with independent resource limits, denied egress, disposable storage and reset validation.
 
 The existing source launcher is easy to debug but depends on two toolchains. A PyInstaller folder bundle can ship a precompiled UI, native dependencies, interpreter and worker without runtime npm or extraction on every start. Build it separately for each OS. Keep the normal browser. Tauri would add a Rust toolchain, WebView differences and a second lifecycle for little gain here.
+
+## Evidence protection and recovery
+
+Migration 011 adds original length, lifecycle state and a passphrase-protected age identity. Original bytes use the age recipient format through pyrage, and encrypted backups and exports use the age passphrase format. The unlocked identity lives in process memory. Plain SQLite stays portable across native builds. SQLCipher would need separately tested platform builds and a database conversion strategy. Keep the host and its swap trusted. Snapshot creation and restoration use an in-memory SQLite image. Allow enough memory for the whole database.
+
+The parser runs in an empty temporary directory with a reduced environment, Python audit restrictions on opens, sockets and process launches, and the existing limits. Native code can bypass Python restrictions. A dedicated OS identity or system sandbox needs platform-specific installation privileges. This build does not provide that boundary.

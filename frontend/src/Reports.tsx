@@ -69,7 +69,7 @@ function Draft({ report, onSave, readOnly }: { readOnly: boolean; report: Report
       <h2>Evidence inventory · {report.evidence.length}</h2>
       {report.evidence.map(e => <section className="entry" key={e.id}>
         <strong>{e.lab_id && '[Simulation] '}{e.name}</strong>
-        <p>{e.source} · {e.origin} · {e.created_at} · {e.size} bytes · {e.integrity ?? 'Checked at import'}</p>
+        <p>{e.source} · {e.origin} · {e.created_at} · {e.size} bytes · {e.phase} · {e.integrity ?? 'Checked at import'}</p>
         <p className="mono">{e.id} · SHA-256 {e.sha256}</p>
       </section>)}
       <h2>Exercise history · {report.labs.length}</h2>

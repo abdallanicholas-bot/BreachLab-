@@ -84,8 +84,8 @@ Open the **private local link** printed in the terminal. Keep it private because
 
 - The server listens on `127.0.0.1:8000`. Choose another local port with `--port 8010`.
 - The default database is `~/.breachlab/workspace.sqlite3`. Set `BREACHLAB_HOME` to a private directory outside the checkout to isolate a workspace. Stop the server before backing up the directory.
-- Use a trusted computer with protected storage. SQLite data is **unencrypted**. Locking clears this tab's key. Restart the server to invalidate the temporary launch key. Revoke named keys individually.
-- Processing is local unless you confirm an external lookup. Keep the server on loopback. There is no in-app deletion, retention policy or independent custody attestation.
+- Use a trusted computer with protected storage. SQLite metadata and derived data are **unencrypted**. Original bytes can use the optional evidence vault. Locking clears this tab's key. Restart the server to invalidate the temporary launch key. Revoke named keys individually.
+- Processing is local unless you confirm an external lookup. Keep the server on loopback. Original removal is explicit. There is no automatic retention policy or independent custody attestation.
 
 ## Backup and recovery
 
@@ -134,3 +134,11 @@ Activate the project’s virtual environment and open `backend/`. Use `python -m
 ## Release checks
 
 The 0.2.0 checks covered clean setup on Linux with Python 3.12 and Node 24, Chromium workflows, EVTX input, a 20,000-event index and upgrades from schema 2. The [development guide](DEVELOPMENT.md) describes the tests and optional fixtures. Windows and macOS setup instructions have not been exercised on those platforms. The optional VirusTotal client was tested with simulated responses only.
+
+## Evidence protection and recovery
+
+From an activated environment in `backend`, stop the server and run `python -m breachlab --backup my-copy.age` to create an encrypted snapshot. Choose a long unique passphrase and store it separately. Set BREACHLAB_HOME to a new, private folder and run `python -m breachlab --restore my-copy.age` to recover. Verify a known case and digest. Never restore untrusted databases. Recovery requires the backup passphrase and, if enabled, the original evidence passphrase. There is no password reset.
+
+Use `python -m breachlab --protect` to encrypt original evidence and subsequent imports. Keep the passphrase. This operation takes an encrypted backup of existing workspaces first. In Forensics, the launch operator can export a verified original as an age file and archive or restore originals. Removing an archived original requires its full ID and affects all cases. It retains the digest, custody history, derived data and backups. This does not securely erase a disk.
+
+Protect the full workspace with OS permissions and disk encryption. The database, analysis text and automatic pre-upgrade copies under `before-upgrade` can contain sensitive plaintext.

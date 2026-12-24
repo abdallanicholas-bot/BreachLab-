@@ -44,7 +44,7 @@ class LocalBoundary:
 
         headers = Headers(scope=scope)
         host = headers.get("host", "")
-        if host.partition(":")[0] not in ("127.0.0.1", "localhost"):
+        if not re.fullmatch(r"(?:127\.0\.0\.1|localhost)(?::[0-9]{1,5})?", host):
             return await refuse(403, "Unknown local host.")
         if "origin" in headers and headers["origin"] != "http://" + host:
             return await refuse(403, "Open BreachLab from its local address.")
@@ -55,7 +55,8 @@ class LocalBoundary:
             return await self.app(scope, receive, respond)
         supplied = headers.get("authorization", "").encode("latin1")
         name, role = "Local analyst", "analyst"
-        if not secrets.compare_digest(supplied, self.expected):
+        operator = secrets.compare_digest(supplied, self.expected)
+        if not operator:
             account = None
             if supplied.startswith(b"Bearer bl_") and len(supplied) == 53:
                 account = await run_in_threadpool(identify, self.path, supplied[7:])
@@ -65,7 +66,7 @@ class LocalBoundary:
         if role == "reviewer" and (scope["method"] != "GET" or not re.fullmatch(
                 r"/api/(workspace|cases/[0-9a-f]{32}/report)", path)):
             return await refuse(403, "Reviewer access is restricted to reports.")
-        scope.setdefault("state", {}).update(name=name, role=role)
+        scope.setdefault("state", {}).update(name=name, role=role, operator=operator)
         marker = actor.set(name)
         try:
             return await self.dispatch(scope, receive, respond, refuse)

@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import Field
 from starlette.concurrency import run_in_threadpool
 
+from . import vault
 from .mail.parser import CONTROL
 from .mail.service import analyze, parse_in_worker
 from .storage import audit, database, now
@@ -33,7 +34,7 @@ def require_case(db, key):
 
 def evidence_list(db, case):
     return [dict(row) for row in db.execute(
-        """SELECT e.id, e.name, e.origin, e.source, e.size, e.sha256, e.created_at, e.lab_id,
+        """SELECT e.id, e.name, e.origin, e.source, coalesce(e.original_size,e.size) AS size, e.phase, e.sha256, e.created_at, e.lab_id,
            (SELECT id FROM analyses WHERE evidence_id=e.id LIMIT 1) AS analysis_id,
            (SELECT action FROM custody WHERE evidence_id=e.id AND action IN
             ('Verified','Mismatch') ORDER BY id DESC LIMIT 1) AS integrity
@@ -51,10 +52,11 @@ def inventory(request: Request, case: str):
 def preserve(db, case, name, kind, origin, raw, lab=None):
     key, stamp = uuid4().hex, now()
     digest = hashlib.sha256(raw).hexdigest()
-    db.execute("""INSERT INTO evidence(id,name,source,origin,raw,size,sha256,created_at,lab_id)
-                  VALUES(?,?,?,?,?,?,?,?,?)""", (key, name, kind, origin, raw, len(raw), digest, stamp, lab))
-    copy = db.execute("SELECT raw FROM evidence WHERE id=?", (key,)).fetchone()[0]
-    if hashlib.sha256(copy).hexdigest() != digest:
+    data = vault.pack(db, raw)
+    db.execute("""INSERT INTO evidence(id,name,source,origin,raw,size,sha256,created_at,lab_id,original_size)
+                  VALUES(?,?,?,?,?,?,?,?,?,?)""", (key, name, kind, origin, data, len(data), digest, stamp, lab, len(raw)))
+    copy = db.execute("SELECT raw FROM evidence WHERE id=?", (key,)).fetchone()
+    if hashlib.sha256(vault.read(db, copy)).hexdigest() != digest:
         raise HTTPException(500, "Evidence write failed verification. Import cancelled.")
     db.execute("INSERT INTO case_evidence VALUES(?,?,?)", (case, key, stamp))
     db.execute("UPDATE investigations SET updated_at=? WHERE id=?", (stamp, case))
@@ -108,10 +110,13 @@ def note(request: Request, key: str, data: Note):
 def verify(request: Request, key: str):
     with database(request.app.state.database) as db:
         db.execute("BEGIN IMMEDIATE")
-        row = db.execute("SELECT raw, sha256 FROM evidence WHERE id=?", (key,)).fetchone()
+        row = db.execute("SELECT raw, sha256 FROM evidence WHERE id=? AND phase!='Removed'", (key,)).fetchone()
         if not row:
             raise HTTPException(404, "Evidence not found.")
-        actual = hashlib.sha256(row["raw"]).hexdigest()
+        try:
+            actual = hashlib.sha256(vault.read(db, row)).hexdigest()
+        except vault.pyrage.DecryptError:
+            actual = "Encrypted data failed verification"
         ok = actual == row["sha256"]
         history(db, key, "Verified" if ok else "Mismatch", actual)
     return {"verified": ok, "actual": actual}

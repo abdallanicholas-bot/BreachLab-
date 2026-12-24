@@ -88,3 +88,7 @@ The Linux release run passed 4 Node tests and 49 Python tests, including 12 Chro
 ## 0.3.0 baseline
 
 At d0fb40b the production UI built and the full suite passed, including 4 Node tests and 49 Python tests with Chromium and EVTX. Review identified raw SQLite storage, no automatic recovery copy, inherited worker filesystem access, transient provider responses, page-limited process trees, a terminal-only start and outdated account guidance in Settings. Work in the order in ROADMAP.md, test against a disposable home at each step and retain a schema-10 upgrade fixture. Existing migrations are immutable.
+
+## Evidence protection and recovery
+
+Run test_protection with test_release, test_evidence, test_accounts and test_mail. Test a protected import, wrong password, refusal to replace an existing database, encrypted restore, removal confirmation and restricted key. Use pip-audit for pinned Python packages and npm audit on the frontend. Audit results are point-in-time checks.

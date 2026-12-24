@@ -3,6 +3,7 @@ import json
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
+from . import vault
 from .evidence import history, require_case
 from .logs import normalize
 from .mail.service import parse_in_worker
@@ -26,7 +27,11 @@ def index_source(path, key):
     with database(path) as db:
         item = db.execute("SELECT * FROM evidence WHERE id=?", (key,)).fetchone()
         mail = db.execute("SELECT result FROM analyses WHERE evidence_id=? AND kind='email'", (key,)).fetchone()
-    observed = hashlib.sha256(item["raw"]).hexdigest()
+        try:
+            raw = vault.read(db, item)
+            observed = hashlib.sha256(raw).hexdigest()
+        except vault.pyrage.DecryptError:
+            observed = "Protected original unreadable"
     if observed != item["sha256"]:
         with database(path) as db:
             history(db, key, "Mismatch", observed)
@@ -38,13 +43,13 @@ def index_source(path, key):
         events = [normalize({"category": "Email", "timestamp": report["date"], "description": report["subject"],
                              "actor": report["to"], "indicator": indicator}, year)]
     else:
-        events = parse_in_worker(item["raw"], log=(item["source"], str(year)))["events"]
+        events = parse_in_worker(raw, log=(item["source"], str(year)))["events"]
     with database(path) as db:
         db.execute("BEGIN IMMEDIATE")
         if db.execute("SELECT 1 FROM events WHERE evidence_id=?", (key,)).fetchone():
             return 0
-        current = db.execute("SELECT raw,sha256 FROM evidence WHERE id=?", (key,)).fetchone()
-        if current["sha256"] != observed or hashlib.sha256(current["raw"]).hexdigest() != observed:
+        current = db.execute("SELECT raw,sha256 FROM evidence WHERE id=? AND phase='Active'", (key,)).fetchone()
+        if not current or current["sha256"] != observed or hashlib.sha256(vault.read(db, current)).hexdigest() != observed:
             raise HTTPException(409, "Evidence changed while indexing. Verify before retrying.")
         insert_events(db, key, events)
     return len(events)
@@ -56,7 +61,7 @@ def build(request: Request, case: str):
     with database(path) as db:
         require_case(db, case)
         pending = db.execute("""SELECT e.id, e.name FROM case_evidence c JOIN evidence e ON e.id=c.evidence_id
-            WHERE c.case_id=? AND NOT EXISTS (SELECT 1 FROM events WHERE evidence_id=e.id)""", (case,)).fetchall()
+            WHERE c.case_id=? AND e.phase='Active' AND NOT EXISTS (SELECT 1 FROM events WHERE evidence_id=e.id)""", (case,)).fetchall()
     added, warnings = 0, []
     for row in pending:
         try:

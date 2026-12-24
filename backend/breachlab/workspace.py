@@ -5,6 +5,7 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import vault
 from .storage import audit, database, now
 
 router = APIRouter(prefix="/api")
@@ -36,6 +37,7 @@ class CaseUpdate(Case):
 def workspace(request: Request):
     with database(request.app.state.database) as db:
         db.execute("BEGIN")
+        protected = bool(vault.config(db))
         schema = db.execute("PRAGMA user_version").fetchone()[0]
         prefs = dict(db.execute("SELECT time_zone, density, show_activity FROM preferences").fetchone())
         prefs["show_activity"] = bool(prefs["show_activity"])
@@ -59,7 +61,7 @@ def workspace(request: Request):
                 "preferences": prefs, "activity": [], "labs": [], "analyses": [], "evidence_count": 0,
                 "reputation": False, "storage": "SQLite", "schema": schema}
     return {
-        "role": "analyst", "name": request.state.name,
+        "role": "analyst", "name": request.state.name, "operator": request.state.operator, "protected": protected,
         "reputation": bool(os.environ.get("BREACHLAB_VT_KEY")), "schema": schema, "storage": "SQLite", "preferences": prefs, "evidence_count": count,
         "labs": list(map(dict, labs)), "cases": list(map(dict, cases)), "analyses": list(map(dict, analyses)),
         "activity": list(map(dict, events)) if prefs["show_activity"] else [],

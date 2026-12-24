@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 · 1 · Evidence protection and recovery · 2026-12-24
+
+Added age-protected originals, operator-controlled archival, encrypted exports, recovery snapshots and worker restrictions.
+
 ## 2026-12-23 · Milestone 10 · Release checks
 
 Prepared 0.2.0 with a local launcher, migration and recovery checks, bounded file validation, timeline indexes, clearer report limits and follow-up integrity checks. Verified a clean Linux installation.
