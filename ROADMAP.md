@@ -1,5 +1,22 @@
 # Delivery plan
 
+## 0.3.0
+
+| Step | State | Scope |
+| --- | --- | --- |
+| 0 | Verified | Baseline, architecture, migration and packaging plan |
+| 1 | Pending | Protection, retention, backup and parser controls |
+| 2 | Pending | Passive intelligence, findings and provider consent |
+| 3 | Pending | Shared indicator inventory and provenance |
+| 4 | Pending | Artifact views, process trees and graph |
+| 5 | Pending | Case integration, playbooks and reports |
+| 6 | Pending | Synthetic network policy and scenario editor |
+| 7 | Pending | Native launcher and installation |
+| 8 | Pending | Guided onboarding and accessibility |
+| 9 | Pending | Verification, packaging and release |
+
+## 0.2.0
+
 Each step needs a working build, passing tests, updated docs and an explicit record of limitations before continuing. A navigation destination alone does not indicate feature support.
 
 | Step | State | Outcome |

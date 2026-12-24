@@ -53,3 +53,7 @@ Added dedicated local inspection, signature and ZIP metadata checks and optional
 - Introduced SQLite migrations, transaction helpers, an audit schema, API access checks and bounded request handling.
 - Added Node, Python and Chromium checks and documented setup, tradeoffs and the delivery plan.
 - Scope is single-user and local. Module-specific tools remain planned.
+
+## 0.3.0 · 0 · Baseline review · 2026-12-24
+
+Verified the 0.2.0 build and documented the data model, migration sequence, trust boundaries and packaging decision.

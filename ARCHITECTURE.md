@@ -90,3 +90,11 @@ The launcher creates a project-local virtual environment. A digest of the packag
 Migration 010 adds time, category and custody lookup indexes. The UI requests handling history when an evidence row opens and cancels obsolete read requests. The server validates evidence in a worker with a restricted environment, checks the digest before parsing and rechecks stored bytes inside the write transaction before inserting events. Indexing a previously indexed item is skipped. Use explicit verification for later integrity checks. The report flags known mismatches and omissions when the timeline or indicator limits are reached.
 
 Event timestamps retain the original representation alongside their UTC millisecond value where available. Browser export microseconds stay available for comparison. In the segmentation exercise, the visibility of service labels depends only on saved settings and the modeled path.
+
+## 0.3.0 design review
+
+Keep the React shell, FastAPI boundary, bearer roles, SQLite transactions and immutable evidence IDs. Avoid a second case store. After 010, migrations add lifecycle records, attributed lookup history, canonical indicators and observations, event attributes, case workflows and saved scenario versions. Cases resolve observations through evidence links, so a later link will also connect earlier results. A value match is a lead. It never automatically changes a case verdict.
+
+Use a typed local analyzer and fixed, consented provider adapters. A remote lookup must name its destination and the exact value. Imported redirect records can be reviewed without an outbound URL client. There is no isolated web retrieval service. The simulator accepts declarative policies only. Real guests need a separate broker with independent resource limits, denied egress, disposable storage and reset validation.
+
+The existing source launcher is easy to debug but depends on two toolchains. A PyInstaller folder bundle can ship a precompiled UI, native dependencies, interpreter and worker without runtime npm or extraction on every start. Build it separately for each OS. Keep the normal browser. Tauri would add a Rust toolchain, WebView differences and a second lifecycle for little gain here.
